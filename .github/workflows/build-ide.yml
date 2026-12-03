@@ -67,11 +67,12 @@ jobs:
 
   build-win-x64:
     needs: prepare
-    runs-on: windows-latest
+    runs-on: windows-2022
     env:
       VSCODE_TAG: ${{ needs.prepare.outputs.vscode_tag }}
       OPENGRAVITY_VERSION: ${{ needs.prepare.outputs.opengravity_version }}
       RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+      GYP_MSVS_VERSION: "2022"
       NODE_OPTIONS: "--max-old-space-size=8192"
     steps:
       - name: Checkout Opengravity IDE
