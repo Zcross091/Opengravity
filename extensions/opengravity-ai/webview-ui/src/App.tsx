@@ -82,6 +82,14 @@ export const App: React.FC = () => {
           );
           break;
 
+        case "chatReasoningDelta":
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === msg.messageId ? { ...m, reasoning: (m.reasoning || "") + msg.delta } : m
+            )
+          );
+          break;
+
         case "chatStreamDone":
           setMessages((prev) =>
             prev.map((m) =>

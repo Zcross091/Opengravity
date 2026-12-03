@@ -25,10 +25,12 @@ export type OpenAIMessage =
 
 export interface StreamCallbacks {
   onDelta: (text: string) => void;
+  onReasoningDelta?: (text: string) => void;
 }
 
 export interface ChatCompletionResult {
   content: string;
+  reasoning: string;
   toolCalls: OpenAIToolCall[];
 }
 
@@ -140,6 +142,7 @@ export class FreeLLMClient {
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
     let fullContent = "";
+    let fullReasoning = "";
     const toolCallMap = new Map<number, OpenAIToolCall>();
 
     const processLine = (rawLine: string) => {
@@ -179,6 +182,14 @@ export class FreeLLMClient {
       if (typeof delta.content === "string" && delta.content.length > 0) {
         fullContent += delta.content;
         callbacks.onDelta(delta.content);
+      }
+
+      // Capture reasoning_content (DeepSeek R1, Qwen QwQ, etc.) or reasoning
+      const reasoningDelta =
+        (delta as any).reasoning_content ?? (delta as any).reasoning;
+      if (typeof reasoningDelta === "string" && reasoningDelta.length > 0) {
+        fullReasoning += reasoningDelta;
+        callbacks.onReasoningDelta?.(reasoningDelta);
       }
 
       if (Array.isArray(delta.tool_calls)) {
@@ -223,6 +234,6 @@ export class FreeLLMClient {
       .sort(([a], [b]) => a - b)
       .map(([, call]) => call);
 
-    return { content: fullContent, toolCalls };
+    return { content: fullContent, reasoning: fullReasoning, toolCalls };
   }
 }

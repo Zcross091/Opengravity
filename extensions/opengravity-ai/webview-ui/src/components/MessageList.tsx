@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { ChatMessageDTO } from "../../../src/shared/protocol";
 
 interface MessageListProps {
@@ -40,6 +40,51 @@ function renderFormattedContent(content: string): React.ReactNode {
   return nodes;
 }
 
+interface ThinkingAccordionProps {
+  id: string;
+  reasoning: string;
+  isStreaming?: boolean;
+}
+
+const ThinkingAccordion: React.FC<ThinkingAccordionProps> = ({ id, reasoning, isStreaming }) => {
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+
+  return (
+    <div className="og-thinking-box">
+      <button
+        type="button"
+        className="og-thinking-header"
+        onClick={() => setIsExpanded((prev) => !prev)}
+        aria-expanded={isExpanded}
+        aria-controls={`thinking-${id}`}
+      >
+        <span className={`og-thinking-indicator ${isStreaming ? "og-pulse" : ""}`} />
+        <span className="og-thinking-label">
+          {isStreaming ? "Thinking..." : "Thought process"}
+        </span>
+        <svg
+          className={`og-chevron ${isExpanded ? "og-chevron-open" : ""}`}
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+      {isExpanded && (
+        <div id={`thinking-${id}`} className="og-thinking-content">
+          <pre className="og-thinking-text">{reasoning}</pre>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const MessageList: React.FC<MessageListProps> = ({ messages }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -63,23 +108,55 @@ export const MessageList: React.FC<MessageListProps> = ({ messages }) => {
 
   return (
     <div className="og-messages">
-      {messages.map((msg) => (
-        <div
-          key={msg.id}
-          className={`og-msg ${
-            msg.role === "user" ? "og-msg-user" : msg.role === "tool" ? "og-msg-tool" : ""
-          }`}
-        >
-          <div className="og-msg-role">
-            {msg.role === "tool" ? `Tool: ${msg.toolName ?? "result"}` : msg.role}
+      {messages.map((msg) => {
+        // Also support parsing <think>...</think> if reasoning was streamed inside content
+        let thinkingText = msg.reasoning || "";
+        let displayContent = msg.content || "";
+
+        if (!thinkingText && displayContent.includes("<think>")) {
+          const thinkMatch = displayContent.match(/<think>([\s\S]*?)(?:<\/think>|$)/);
+          if (thinkMatch) {
+            thinkingText = thinkMatch[1].trim();
+            displayContent = displayContent.replace(/<think>[\s\S]*?(?:<\/think>|$)/, "").trim();
+          }
+        }
+
+        return (
+          <div
+            key={msg.id}
+            className={`og-msg ${
+              msg.role === "user" ? "og-msg-user" : msg.role === "tool" ? "og-msg-tool" : ""
+            }`}
+          >
+            <div className="og-msg-role">
+              {msg.role === "tool" ? `Tool: ${msg.toolName ?? "result"}` : msg.role}
+            </div>
+            <div>
+              {msg.role === "assistant" && thinkingText ? (
+                <ThinkingAccordion
+                  id={msg.id}
+                  reasoning={thinkingText}
+                  isStreaming={msg.isStreaming && !displayContent}
+                />
+              ) : null}
+
+              {msg.role === "assistant"
+                ? displayContent
+                  ? renderFormattedContent(displayContent)
+                  : null
+                : displayContent}
+
+              {msg.isStreaming && !displayContent && !thinkingText ? (
+                <div className="og-streaming-placeholder">
+                  <span className="og-thinking-indicator og-pulse" />
+                  <span className="og-thinking-subtle">Thinking...</span>
+                </div>
+              ) : null}
+            </div>
+            {msg.error && <div className="og-error-box">{msg.error}</div>}
           </div>
-          <div>
-            {msg.role === "assistant" ? renderFormattedContent(msg.content) : msg.content}
-            {msg.isStreaming && !msg.content ? "..." : null}
-          </div>
-          {msg.error && <div className="og-error-box">{msg.error}</div>}
-        </div>
-      ))}
+        );
+      })}
       <div ref={bottomRef} />
     </div>
   );

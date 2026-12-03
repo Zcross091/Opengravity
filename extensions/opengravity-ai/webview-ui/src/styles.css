@@ -349,7 +349,108 @@ body,
   color: var(--og-muted);
 }
 
-/* First-Run FreeLLM API Key Overlay Modal */
+/* Claude-style Thinking Accordion */
+.og-thinking-box {
+  margin: 6px 0 10px 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(17, 22, 34, 0.65);
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.og-thinking-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--og-muted);
+  text-align: left;
+  user-select: none;
+  transition: color 0.15s, background 0.15s;
+}
+
+.og-thinking-header:hover {
+  color: var(--og-text);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.og-thinking-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--og-sky);
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+.og-pulse {
+  animation: og-pulse-anim 1.5s infinite ease-in-out;
+}
+
+@keyframes og-pulse-anim {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.og-thinking-label {
+  flex: 1;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+.og-chevron {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  stroke: var(--og-muted);
+  transition: transform 0.2s ease;
+}
+
+.og-chevron-open {
+  transform: rotate(180deg);
+}
+
+.og-thinking-content {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #06090e;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+
+.og-thinking-text {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #94a3b8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.og-streaming-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--og-muted);
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+.og-thinking-subtle {
+  font-size: 11px;
+  opacity: 0.8;
+}
 .og-modal-backdrop {
   position: absolute;
   inset: 0;

@@ -44,6 +44,8 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
         onMessageAdded: (message) => this.post({ type: "chatMessageAdded", message }),
         onStreamDelta: (messageId, delta) =>
           this.post({ type: "chatStreamDelta", messageId, delta }),
+        onReasoningDelta: (messageId, delta) =>
+          this.post({ type: "chatReasoningDelta", messageId, delta }),
         onStreamDone: (messageId, error) =>
           this.post({ type: "chatStreamDone", messageId, error }),
         requestApproval: (approval) => this.awaitUserApproval(approval),

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zcross091.github.io/Opengravity/site/sitemap.xml

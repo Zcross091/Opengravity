@@ -17,6 +17,7 @@ const MAX_AGENT_TURNS = 10;
 export interface OrchestratorSink {
   onMessageAdded(message: ChatMessageDTO): void;
   onStreamDelta(messageId: string, delta: string): void;
+  onReasoningDelta(messageId: string, delta: string): void;
   onStreamDone(messageId: string, error?: string): void;
   requestApproval(approval: PendingToolApproval): Promise<boolean>;
 }
@@ -73,6 +74,7 @@ export class AgentOrchestrator {
           id: assistantMsgId,
           role: "assistant",
           content: "",
+          reasoning: "",
           isStreaming: true,
         });
 
@@ -89,6 +91,7 @@ export class AgentOrchestrator {
             },
             {
               onDelta: (delta) => this.sink.onStreamDelta(assistantMsgId, delta),
+              onReasoningDelta: (delta) => this.sink.onReasoningDelta(assistantMsgId, delta),
             },
             controller.signal
           );

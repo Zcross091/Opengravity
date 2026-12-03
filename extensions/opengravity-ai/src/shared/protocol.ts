@@ -7,6 +7,7 @@ export interface ChatMessageDTO {
   id: string;
   role: "user" | "assistant" | "tool";
   content: string;
+  reasoning?: string;
   toolName?: string;
   toolCallId?: string;
   isStreaming?: boolean;
@@ -62,6 +63,11 @@ export type ExtensionToWebviewMessage =
     }
   | {
       type: "chatStreamDelta";
+      messageId: string;
+      delta: string;
+    }
+  | {
+      type: "chatReasoningDelta";
       messageId: string;
       delta: string;
     }
