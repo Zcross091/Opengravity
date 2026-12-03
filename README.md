@@ -126,6 +126,14 @@ To cut a release, update the version in `versions.json`, then run `npm run relea
 | FreeLLM base URL | `http://127.0.0.1:31415/v1` | OpenAI-compatible endpoint used for chat and model discovery |
 | API key | (none) | Stored encrypted in the OS keychain via `SecretStorage` |
 
+### Update Settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `opengravity.updates.autoCheck` | `true` | Automatically check for updates on startup |
+| `opengravity.updates.manifestUrl` | `https://github.com/Zcross091/Opengravity/releases/latest/download/latest.json` | Release manifest URL |
+| `opengravity.updates.includeNotes` | `true` | Show release notes in update notifications |
+
 ## Known Limitations
 
 - Packaged builds target Windows x64 only (via `windows-2022` on CI and `gulp vscode-win32-x64-min` locally).

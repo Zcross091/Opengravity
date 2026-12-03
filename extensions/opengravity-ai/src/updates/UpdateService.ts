@@ -16,6 +16,8 @@ export interface ReleaseManifest {
   downloadUrl: string;
   sha256: string;
   publishedAt?: string;
+  versionNotes?: string;  // Optional release notes or highlights
+  releaseCommit?: string; // Git ref like SHA or short hash
 }
 
 export interface ParsedVersion {
@@ -123,6 +125,8 @@ export async function fetchReleaseManifest(
       downloadUrl: data.downloadUrl,
       sha256: data.sha256.trim().toLowerCase(),
       publishedAt: data.publishedAt,
+      versionNotes: data.versionNotes,
+      releaseCommit: data.releaseCommit,
     };
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {

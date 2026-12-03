@@ -80,6 +80,11 @@
           "type": "string",
           "default": "https://github.com/Zcross091/Opengravity/releases/latest/download/latest.json",
           "description": "Release manifest URL used to check for Opengravity IDE updates."
+        },
+        "opengravity.updates.includeNotes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include release notes (versionNotes from latest.json) in update notifications."
         }
       }
     }

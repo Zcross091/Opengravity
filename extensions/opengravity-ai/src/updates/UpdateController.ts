@@ -68,8 +68,17 @@ export class UpdateController {
       this.latestManifest = manifest;
       this.onUpdateAvailable(manifest);
 
+      const config = vscode.workspace.getConfiguration("opengravity");
+      const includeNotes = config.get<boolean>("updates.includeNotes", true);
+
+      // Build update message with optional version notes
+      let updateMessage = `Opengravity IDE ${manifest.tag} is available (current: ${currentTag}).`;
+      if (includeNotes && manifest.versionNotes) {
+        updateMessage += `\n\nWhat's new: ${manifest.versionNotes}`;
+      }
+
       const choice = await vscode.window.showInformationMessage(
-        `Opengravity IDE ${manifest.tag} is available (current: ${currentTag}).`,
+        updateMessage,
         "Download & Update",
         "Skip This Version"
       );
@@ -101,8 +110,15 @@ export class UpdateController {
       fs.existsSync(path.join(vscode.env.appRoot, "..", "..", "Opengravity.exe"));
 
     if (!isPackagedWin) {
+      const config = vscode.workspace.getConfiguration("opengravity");
+      const includeNotes = config.get<boolean>("updates.includeNotes", true);
+
+      let message = `Opengravity IDE ${manifest.tag} is available. Self-update runs on packaged Windows builds; open the release page?`;
+      if (includeNotes && manifest.versionNotes) {
+        message += `\n\nWhat's new: ${manifest.versionNotes}`;
+      }
       const openChoice = await vscode.window.showInformationMessage(
-        `Opengravity IDE ${manifest.tag} is available. Self-update runs on packaged Windows builds; open the release page?`,
+        message,
         "Open Release Page"
       );
       if (openChoice === "Open Release Page") {
