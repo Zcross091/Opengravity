@@ -146,16 +146,9 @@ jobs:
           Compress-Archive -Path "$($OutDir.FullName)\*" -DestinationPath $ZipName -Force
           $Hash = (Get-FileHash -Path $ZipName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$Hash  $ZipName" | Set-Content -Path "SHA256SUMS.txt" -Encoding ascii
-          $Manifest = @{
-            version = $env:OPENGRAVITY_VERSION
-            tag = $env:RELEASE_TAG
-            vscodeTag = $env:VSCODE_TAG
-            assetName = $ZipName
-            downloadUrl = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/$($env:RELEASE_TAG)/$ZipName"
-            sha256 = $Hash
-            publishedAt = (Get-Date).ToUniversalTime().ToString("o")
-          }
-          $Manifest | ConvertTo-Json -Depth 4 | Set-Content -Path "latest.json" -Encoding utf8
+          $CommitNotes = (git -C opengravity log -1 --pretty=%s).Trim()
+          node opengravity/scripts/generate-update-manifest.mjs $ZipName --out latest.json --notes "$CommitNotes"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to generate latest.json manifest." }
           echo "ARCHIVE_PATH=$ZipName" >> $env:GITHUB_ENV
 
       - name: Upload Build Artifact
