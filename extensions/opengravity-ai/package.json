@@ -1,0 +1,86 @@
+{
+  "name": "opengravity-ai",
+  "displayName": "Opengravity AI",
+  "description": "Antigravity-style Agentic AI Chat powered by FreeLLM API",
+  "version": "0.1.0",
+  "publisher": "opengravity",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:opengravity-ai.chatView"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "auxiliarybar": [
+        {
+          "id": "opengravity-ai-container",
+          "title": "Opengravity AI",
+          "icon": "media/opengravity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "opengravity-ai-container": [
+        {
+          "type": "webview",
+          "id": "opengravity-ai.chatView",
+          "name": "Agentic AI Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "opengravity-ai.focusChat",
+        "title": "Opengravity: Focus Agentic AI Chat"
+      },
+      {
+        "command": "opengravity-ai.configureFreeLLMKey",
+        "title": "Opengravity: Configure FreeLLM API Key"
+      },
+      {
+        "command": "opengravity-ai.clearFreeLLMKey",
+        "title": "Opengravity: Clear Stored FreeLLM API Key"
+      }
+    ],
+    "configuration": {
+      "title": "Opengravity AI",
+      "properties": {
+        "opengravity.freellm.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:31415/v1",
+          "description": "Base URL for the local FreeLLM API OpenAI-compatible server."
+        },
+        "opengravity.freellm.defaultModel": {
+          "type": "string",
+          "default": "",
+          "description": "Default model ID selected in the Agentic AI Chat."
+        },
+        "opengravity.agent.autoApproveReads": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically execute read-only workspace tools (read_file, list_dir, search_files) without prompting."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

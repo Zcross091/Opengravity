@@ -1,0 +1,13 @@
+{
+  "name": "opengravity-ide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Opengravity IDE — VS Code fork with Antigravity-style UI and native FreeLLM API compatibility",
+  "scripts": {
+    "build:extensions": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-extensions.ps1",
+    "test:extensions": "cmd /c npm test --prefix extensions/opengravity-ai",
+    "setup:vscode": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-vscode.ps1",
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/launch-dev.ps1",
+    "package:win64": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-win-x64.ps1"
+  }
+}

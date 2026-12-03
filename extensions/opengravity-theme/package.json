@@ -1,0 +1,22 @@
+{
+  "name": "opengravity-theme",
+  "displayName": "Opengravity Dark Theme",
+  "description": "Antigravity-inspired dark-first theme for Opengravity IDE",
+  "version": "0.1.0",
+  "publisher": "opengravity",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Opengravity Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/opengravity-dark.json"
+      }
+    ]
+  }
+}

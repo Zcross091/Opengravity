@@ -1,0 +1,7 @@
+diff --git a/src/vs/workbench/browser/layout.ts b/src/vs/workbench/browser/layout.ts
+--- a/src/vs/workbench/browser/layout.ts
++++ b/src/vs/workbench/browser/layout.ts
+@@ -1,3 +1,3 @@
+ // Default Secondary Side Bar (right-side Agentic AI Chat) visible on first launch.
+ // Managed via scripts/apply-overlay.mjs for cross-tag resilience.
++// Target: auxiliaryBar.hidden = false, DEFAULT_THEME_SETTING_VALUE = 'Opengravity Dark'

@@ -1,0 +1,421 @@
+:root {
+  --og-bg: #0b0e14;
+  --og-surface: #111622;
+  --og-surface-elevated: #171f30;
+  --og-border: #222d42;
+  --og-text: #e2e8f0;
+  --og-muted: #8b9bb4;
+  --og-accent: #6366f1;
+  --og-accent-hover: #4f46e5;
+  --og-sky: #38bdf8;
+  --og-success: #34d399;
+  --og-danger: #f87171;
+  --og-warn: #fbbf24;
+  --og-radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--og-bg);
+  color: var(--og-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.og-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--og-bg);
+}
+
+.og-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--og-surface);
+  border-bottom: 1px solid var(--og-border);
+}
+
+.og-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+
+.og-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--og-accent);
+  box-shadow: 0 0 8px var(--og-accent);
+}
+
+.og-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.og-select {
+  max-width: 145px;
+  background: var(--og-surface-elevated);
+  color: var(--og-text);
+  border: 1px solid var(--og-border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  outline: none;
+}
+
+.og-icon-btn {
+  background: transparent;
+  color: var(--og-muted);
+  border: 1px solid var(--og-border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.og-icon-btn:hover {
+  background: var(--og-surface-elevated);
+  color: var(--og-text);
+}
+
+.og-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(99, 102, 241, 0.12);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.35);
+  font-size: 12px;
+}
+
+.og-banner-btn {
+  background: var(--og-accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.og-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.og-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 260px;
+  color: var(--og-muted);
+}
+
+.og-empty h4 {
+  margin: 0 0 6px;
+  color: var(--og-text);
+  font-size: 14px;
+}
+
+.og-msg {
+  padding: 10px 12px;
+  border-radius: var(--og-radius);
+  border: 1px solid var(--og-border);
+  background: var(--og-surface);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.og-msg-user {
+  background: var(--og-surface-elevated);
+  border-color: rgba(99, 102, 241, 0.4);
+  align-self: flex-end;
+  max-width: 92%;
+}
+
+.og-msg-tool {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--og-muted);
+  background: #0d121c;
+}
+
+.og-msg-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--og-sky);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.og-code-block {
+  margin: 8px 0;
+  border: 1px solid var(--og-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #070a0f;
+}
+
+.og-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px;
+  background: #0f1522;
+  color: var(--og-muted);
+  font-size: 11px;
+}
+
+.og-code-pre {
+  margin: 0;
+  padding: 10px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.og-approval {
+  margin: 0 12px 10px;
+  padding: 10px 12px;
+  border-radius: var(--og-radius);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.og-approval-title {
+  font-weight: 600;
+  color: var(--og-warn);
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.og-approval-cmd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #070a0f;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.og-approval-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.og-btn-primary {
+  background: var(--og-accent);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 14px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.og-btn-primary:hover:not(:disabled) {
+  background: var(--og-accent-hover);
+}
+
+.og-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.og-btn-secondary {
+  background: transparent;
+  color: var(--og-muted);
+  border: 1px solid var(--og-border);
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.og-btn-secondary:hover {
+  color: var(--og-text);
+  background: var(--og-surface-elevated);
+}
+
+.og-input-wrap {
+  position: relative;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--og-border);
+  background: var(--og-surface);
+}
+
+.og-suggestions {
+  position: absolute;
+  bottom: 100%;
+  left: 12px;
+  right: 12px;
+  max-height: 180px;
+  overflow-y: auto;
+  background: var(--og-surface-elevated);
+  border: 1px solid var(--og-border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  z-index: 20;
+}
+
+.og-suggestion-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--og-text);
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.og-suggestion-item:hover {
+  background: rgba(99, 102, 241, 0.2);
+}
+
+.og-textarea {
+  width: 100%;
+  resize: none;
+  min-height: 62px;
+  max-height: 160px;
+  background: var(--og-bg);
+  color: var(--og-text);
+  border: 1px solid var(--og-border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.og-textarea:focus {
+  border-color: var(--og-accent);
+}
+
+.og-input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.og-hint {
+  font-size: 11px;
+  color: var(--og-muted);
+}
+
+/* First-Run FreeLLM API Key Overlay Modal */
+.og-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(7, 10, 15, 0.82);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.og-modal-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--og-surface);
+  border: 1px solid var(--og-border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+}
+
+.og-modal-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.og-modal-sub {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--og-muted);
+}
+
+.og-field {
+  margin-bottom: 12px;
+}
+
+.og-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--og-text);
+  margin-bottom: 5px;
+}
+
+.og-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.og-input {
+  width: 100%;
+  background: var(--og-bg);
+  color: var(--og-text);
+  border: 1px solid var(--og-border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.og-input:focus {
+  border-color: var(--og-accent);
+}
+
+.og-error-box {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: var(--og-danger);
+  font-size: 12px;
+}
+
+.og-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
