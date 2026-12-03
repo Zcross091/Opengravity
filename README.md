@@ -38,18 +38,31 @@ opengravity/
 │   │   └── webview-ui/            # React + Vite chat interface
 │   └── opengravity-theme/         # "Opengravity Dark" color theme
 ├── docs/                          # Images used in this README
-├── patches/                       # Patches applied to the upstream VS Code tree
+├── patches/                       # Patch files (applied first; if they fail, overlay kicks in)
 ├── scripts/                       # Setup, build, launch, packaging, and release scripts
+│   ├── apply-overlay.mjs          # Fallback overlay: product.json branding + layout/theme defaults
+│   ├── build-extensions.ps1
+│   ├── launch-dev.ps1
+│   ├── package-win-x64.ps1
+│   ├── release.ps1
+│   └── setup-vscode.ps1
 └── .github/workflows/
     ├── ci.yml                     # Build, typecheck, and tests on every push and pull request
     └── build-ide.yml              # Windows x64 build and GitHub Release on push to main
 ```
 
-The build works in three stages:
+### How the overlay works
 
-1. **Setup**: clone the pinned VS Code tag, then apply the Opengravity overlay (product metadata, default layout, and default theme).
-2. **Extensions**: build the `opengravity-ai` extension and its webview UI.
-3. **Package**: produce a Windows x64 build of the IDE.
+`setup:vscode` clones the pinned VS Code tag into `.vscode-upstream/` and then:
+
+1. Applies each `.patch` file from `patches/` via `git apply`. If a patch already exists in the current upstream or fails to apply cleanly, it falls back to `apply-overlay.mjs`, which modifies three upstream artifacts directly:
+   - `product.json` — renames the app, sets the data folder to `.opengravity`, and registers the `opengravity://` protocol.
+   - `src/vs/workbench/browser/layout.ts` — shows the right-side auxiliary bar by default.
+   - `src/vs/workbench/services/themes/common/themeConfiguration.ts` — sets "Opengravity Dark" as the default theme.
+
+2. Creates a junction link for each built-in extension (`opengravity-ai`, `opengravity-theme`) into `.vscode-upstream/extensions/`, so VS Code bundles them as built-ins.
+
+Prefer modifying `patches/` for stable, upstream-versioned changes. Use the overlay only for behavioral defaults that are unlikely to change across VS Code releases, or as a fallback when a patch no longer applies.
 
 ## Requirements
 
@@ -115,17 +128,18 @@ To cut a release, update the version in `versions.json`, then run `npm run relea
 
 ## Known Limitations
 
-- Packaged builds target Windows x64 only.
-- The overlay depends on the pinned upstream VS Code version in `versions.json`. Upgrading VS Code requires re-validating the patches.
-- The chat requires a reachable FreeLLM-compatible server; without one, model discovery and responses will fail.
+- Packaged builds target Windows x64 only (via `windows-2022` on CI and `gulp vscode-win32-x64-min` locally).
+- The overlay depends on the pinned upstream VS Code version in `versions.json`. Upgrading VS Code requires re-validating any `.patch` files against the new tag — if a patch no longer applies cleanly, `apply-overlay.mjs` acts as a fallback, but behavioral differences between versions may still break assumptions.
+- The chat requires a reachable FreeLLM-compatible server; without one, model discovery (`GET /v1/models`) and responses (`POST /v1/chat/completions`) will fail.
+- Native build tooling (Visual Studio 2022 Build Tools + Desktop development with C++ workload) is required only for compiling the full Electron binary on Windows. Running the extension in a pre-built IDE does not require it.
 
 ## Contributing
 
 Issues and pull requests are welcome. Before submitting a change:
 
 1. Run `npm run typecheck` and `npm run test:extensions`.
-2. Keep changes to the extension inside `extensions/opengravity-ai/` where possible, and keep upstream changes minimal and in `patches/`.
-3. Describe what changed and how you tested it in the pull request.
+2. Keep changes to the extension inside `extensions/opengravity-ai/` where possible, and keep upstream changes minimal — prefer adding or updating `.patch` files in `patches/` over modifying `scripts/apply-overlay.mjs`. Only edit the overlay when a change is truly orthogonal to any specific upstream release.
+3. Describe what changed and how you tested it in the pull request. Include any patch-failure evidence (e.g., which upstream method signature shifted) if your change is intended to update the overlay.
 
 ## License
 
