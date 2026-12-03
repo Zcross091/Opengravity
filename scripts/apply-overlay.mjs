@@ -107,19 +107,19 @@ if (fs.existsSync(chatContribPath)) {
   }
 }
 
-// 5. Patch default color theme to Opengravity Dark
-const themeConfigPath = path.join(
+// 5. Patch default color theme to Opengravity Dark in workbenchThemeService.ts
+const themeServicePath = path.join(
   upstreamDir,
-  "src/vs/workbench/services/themes/common/themeConfiguration.ts"
+  "src/vs/workbench/services/themes/common/workbenchThemeService.ts"
 );
-if (fs.existsSync(themeConfigPath)) {
-  let themeSrc = fs.readFileSync(themeConfigPath, "utf8");
+if (fs.existsSync(themeServicePath)) {
+  let themeSrc = fs.readFileSync(themeServicePath, "utf8");
   if (!themeSrc.includes("Opengravity Dark")) {
     themeSrc = themeSrc.replace(
-      /DEFAULT_THEME_SETTING_VALUE\s*=\s*['"][^'"]+['"]/,
-      `DEFAULT_THEME_SETTING_VALUE = 'Opengravity Dark'`
+      /(COLOR_THEME_DARK\s*=\s*)['"][^'"]+['"]/,
+      `$1'Opengravity Dark'`
     );
-    fs.writeFileSync(themeConfigPath, themeSrc, "utf8");
-    console.log("Patched default color theme to Opengravity Dark.");
+    fs.writeFileSync(themeServicePath, themeSrc, "utf8");
+    console.log("Patched workbenchThemeService.ts: COLOR_THEME_DARK set to Opengravity Dark.");
   }
 }

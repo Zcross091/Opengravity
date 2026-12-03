@@ -76,7 +76,7 @@ jobs:
       OPENGRAVITY_VERSION: ${{ needs.prepare.outputs.opengravity_version }}
       RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
       GYP_MSVS_VERSION: "2022"
-      NODE_OPTIONS: "--max-old-space-size=8192"
+      NODE_OPTIONS: "--max-old-space-size=5120"
     steps:
       - name: Checkout Opengravity IDE
         uses: actions/checkout@v4
