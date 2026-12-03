@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opengravity IDE — Free agentic AI coding editor for VS Code</title>
+<meta name="description" content="Opengravity IDE is a free, open-source VS Code editor with an agentic AI chat that reads, edits and runs your workspace. Point it at your own OpenAI-compatible FreeLLM endpoint. No token bills.">
+<meta name="keywords" content="Opengravity IDE, free AI code editor, VS Code fork, agentic AI coding, local LLM IDE, OpenAI-compatible endpoint, FreeLLM, no token billing, open source IDE, AI chat panel, human-in-the-loop code edits">
+<meta name="author" content="Afaq Ahmed">
+<meta name="publisher" content="Zcross091">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://zcross091.github.io/Opengravity/">
+<link rel="icon" href="site/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="site/icon-192.png">
+<link rel="manifest" href="site/site.webmanifest">
+<link rel="sitemap" type="application/xml" href="site/sitemap.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opengravity IDE">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Opengravity IDE — agentic AI coding without token bills">
+<meta property="og:description" content="A lightweight, open-source VS Code with an agentic AI chat panel wired to your own OpenAI-compatible FreeLLM endpoint. It reads, edits and runs your workspace, and asks first.">
+<meta property="og:url" content="https://zcross091.github.io/Opengravity/">
+<meta property="og:image" content="https://zcross091.github.io/Opengravity/site/og-image.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Opengravity IDE — a lightweight VS Code fork with an agentic AI chat">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Opengravity IDE — agentic AI coding without token bills">
+<meta name="twitter:description" content="Free, open-source VS Code with an agentic AI chat that plugs into your own OpenAI-compatible endpoint. Windows x64 builds, MIT licensed.">
+<meta name="twitter:image" content="https://zcross091.github.io/Opengravity/site/og-image.png">
+<meta name="twitter:image:alt" content="Opengravity IDE banner">
+
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="site/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://zcross091.github.io/Opengravity/#website",
+      "url": "https://zcross091.github.io/Opengravity/",
+      "name": "Opengravity IDE",
+      "description": "Free, open-source VS Code editor with an agentic AI chat panel that connects to your own OpenAI-compatible endpoint.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://zcross091.github.io/Opengravity/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zcross091.github.io/Opengravity/#person",
+      "name": "Afaq Ahmed",
+      "url": "https://github.com/Zcross091",
+      "sameAs": ["https://github.com/Zcross091"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://zcross091.github.io/Opengravity/#app",
+      "name": "Opengravity IDE",
+      "url": "https://zcross091.github.io/Opengravity/",
+      "image": "https://zcross091.github.io/Opengravity/site/og-image.png",
+      "description": "Opengravity IDE is a lightweight, open-source code editor built on Visual Studio Code. It adds an Antigravity-style interface, an agentic AI chat panel, and native integration with a FreeLLM OpenAI-compatible API. It is distributed as an overlay on top of a pinned upstream VS Code release.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Code editor",
+      "softwareVersion": "0.1.0",
+      "datePublished": "2026-12-03",
+      "programmingLanguage": ["TypeScript", "React"],
+      "runtimePlatform": "Windows x64",
+      "operatingSystem": "Windows 10 or later (x64)",
+      "processorRequirement": "64-bit",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://github.com/Zcross091/Opengravity/releases/latest" },
+      "downloadUrl": "https://github.com/Zcross091/Opengravity/releases/latest",
+      "featureList": [
+        "Agentic AI chat panel that reads, writes, edits, searches and lists workspace files and runs shell commands",
+        "Human-in-the-loop approval cards for every mutating action",
+        "FreeLLM / OpenAI-compatible integration via POST /v1/chat/completions and GET /v1/models",
+        "Guided first-run setup with the API key stored in the OS keychain through SecretStorage",
+        "Context mentions with @file:<path> and @selection",
+        "Workspace-confined file tools with path-traversal and symlink-escape guards",
+        "Opengravity Dark theme applied by default",
+        "In-app update check against a signed release manifest"
+      ],
+      "codeRepository": "https://github.com/Zcross091/Opengravity",
+      "license": { "@type": "SoftwareSourceCode", "name": "MIT License", "url": "https://github.com/Zcross091/Opengravity/blob/main/LICENSE" },
+      "sameAs": [
+        "https://github.com/Zcross091/Opengravity",
+        "https://github.com/Zcross091/Opengravity/releases"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://zcross091.github.io/Opengravity/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Opengravity IDE cost anything?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The editor is MIT licensed and free to download and build. There is no subscription and no charge from Opengravity for the IDE itself." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I have to buy AI tokens?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Opengravity IDE talks to any OpenAI-compatible endpoint, FreeLLM by default, at a base URL you set yourself. Inference runs where you choose, so the editor never meters your tokens." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which platforms are supported?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Packaged builds target Windows x64 only, built on a windows-2022 runner with gulp vscode-win32-x64-min. Other platforms can build from source." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this a fork of VS Code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It behaves like one, but the repository is an overlay on a pinned upstream VS Code tag, currently 1.96.4, rather than a long-lived fork. Patch files apply first; scripts/apply-overlay.mjs is the fallback that edits product.json, layout.ts and themeConfiguration.ts directly." }
+        },
+        {
+          "@type": "Question",
+          "name": "Will the AI edit or run things without asking?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Reading files, listing directories and searching are automatic, but write_file, edit_file and run_command surface an approval card with a diff preview or the exact command, and nothing happens until you confirm." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does it need to run?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A reachable FreeLLM-compatible server at http://127.0.0.1:31415/v1 by default, and an API key that starts with freellmapi-. Building from source also needs Node.js 20 or later, Python 3.11 or later and Git." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./" aria-label="Opengravity IDE home">
+      <svg class="mark" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+        <circle cx="20" cy="20" r="12" fill="none" stroke="url(#mg)" stroke-width="3.4"/>
+        <ellipse cx="20" cy="20" rx="18.2" ry="6.4" transform="rotate(-20 20 20)" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+        <circle cx="20" cy="20" r="4" fill="url(#mg)"/>
+        <circle cx="35.6" cy="14.6" r="2.1" fill="#1e293b"/>
+      </svg>
+      <span class="brand-name">Opengravity&nbsp;IDE</span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#setup">Setup</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/Zcross091/Opengravity" rel="noopener">Source</a>
+    </nav>
+    <a class="btn btn-sm" href="https://github.com/Zcross091/Opengravity/releases/latest">Download for Windows</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="tag"><span class="dot" aria-hidden="true"></span>Free &amp; open source · MIT · v0.1.0 on VS Code 1.96.4</p>
+      <h1>An agentic AI coding editor that doesn&rsquo;t ask you to buy tokens.</h1>
+      <p class="lead">Opengravity IDE is a lightweight, open-source code editor built on Visual Studio Code. It ships an Antigravity-style interface, an agentic AI chat panel, and native integration with the FreeLLM API. Bring your own OpenAI-compatible endpoint. The IDE never meters you.</p>
+      <p class="cta-row">
+        <a class="btn" href="https://github.com/Zcross091/Opengravity/releases/latest">Download the Windows x64 build</a>
+        <a class="btn ghost" href="https://github.com/Zcross091/Opengravity">Read the source</a>
+      </p>
+    </div>
+
+    <div class="window" role="img" aria-label="Illustration of the Opengravity IDE window: an editor on the left and the agentic AI chat panel docked on the right, showing a file-change approval card and a terminal command approval card.">
+      <div class="titlebar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="wintitle">main.ts — opengravity-sample</span>
+        <span class="wintheme">Opengravity Dark</span>
+      </div>
+      <div class="panes">
+        <div class="pane editor" aria-hidden="true">
+<pre><code><span class="c">// opengravity-sample/main.ts</span>
+<span class="k">import</span> { WorkspaceTools } <span class="k">from</span> <span class="s">"./agent/WorkspaceTools"</span>;
+
+<span class="k">const</span> tools = <span class="k">new</span> <span class="t">WorkspaceTools</span>(process.cwd());
+
+<span class="c">// Confined to the workspace root.</span>
+<span class="k">const</span> source = <span class="k">await</span> tools.<span class="t">execute</span>(<span class="s">"read_file"</span>, {
+  path: <span class="s">"src/agent/WorkspaceTools.ts"</span>,
+});</code></pre>
+        </div>
+        <div class="pane chat" aria-hidden="true">
+          <div class="chat-bar">
+            <span class="chat-name">Agentic AI Chat</span>
+            <span class="chip">gpt-oss ▾</span>
+          </div>
+          <p class="msg me">Refactor the tool executor to stop at the workspace boundary <span class="mtok">@file:src/agent/WorkspaceTools.ts</span></p>
+          <p class="msg ai">I read <span class="path">WorkspaceTools.ts</span>. I&rsquo;ll add a symlink check to the path resolver.</p>
+          <div class="card">
+            <p class="card-hd"><span class="badge write">write_file</span> <span class="path">src/agent/WorkspaceTools.ts</span></p>
+            <p class="del">- if (rel.startsWith("..")) throw</p>
+            <p class="add">+ if (rel.startsWith("..") || path.isAbsolute(rel)) throw</p>
+            <p class="card-ft"><span class="ok">Approve</span><span class="no">Reject</span></p>
+          </div>
+          <div class="card">
+            <p class="card-hd"><span class="badge run">run_command</span></p>
+            <p class="cmd">npm run test:extensions</p>
+            <p class="card-ft"><span class="ok">Approve</span><span class="no">Reject</span></p>
+          </div>
+          <p class="msg ai">Ready when you are. Nothing was written yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dedication">
+  <div class="wrap">
+    <p class="eyebrow">Dedication</p>
+    <p class="big">This project is dedicated to every developer who wants to make something but doesn&rsquo;t want to buy the expensive AI tokens.</p>
+    <p class="sub">It is the whole reason Opengravity exists. The agent is wired to an endpoint you already control, so the barrier between an idea and a working repo stops being a prepaid balance you have to top up before you are allowed to ask a question.</p>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="strip-in">
+    <div class="cell"><span class="n">7</span><span class="l">agent tools in the workspace</span></div>
+    <div class="cell"><span class="n">0</span><span class="l">token metering by the IDE</span></div>
+    <div class="cell"><span class="n">1</span><span class="l">OpenAI-compatible base URL to set</span></div>
+    <div class="cell"><span class="n">MIT</span><span class="l">licence, yours to keep</span></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <header class="sec-hd">
+      <p class="eyebrow">What it does</p>
+      <h2>An agent that works inside your workspace, and asks first.</h2>
+      <p class="sec-sub">Every feature below is what the extension actually ships today. Nothing here is a roadmap item.</p>
+    </header>
+
+    <div class="grid">
+      <article class="feature">
+        <h3>Agentic AI chat</h3>
+        <p>A side-panel assistant that reads, writes, edits, searches and lists files in your workspace, and runs shell commands. Seven tools, exposed to the model as function definitions: <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>list_dir</code>, <code>create_dir</code>, <code>search_files</code>, <code>run_command</code>.</p>
+      </article>
+      <article class="feature">
+        <h3>Human-in-the-loop approvals</h3>
+        <p>Mutating actions are the ones that need your name on them. <code>write_file</code>, <code>edit_file</code> and <code>run_command</code> each surface an approval card, with a before/after diff preview for file changes and the exact command string for the terminal. It runs only after you confirm.</p>
+      </article>
+      <article class="feature">
+        <h3>Bring your own model</h3>
+        <p>Responses stream from any OpenAI-compatible <code>POST /v1/chat/completions</code> endpoint, and the model selector fills itself from <code>GET /v1/models</code>. FreeLLM is the default target. Point it somewhere else and the IDE follows.</p>
+      </article>
+      <article class="feature">
+        <h3>Workspace-confined file tools</h3>
+        <p>Every path resolves inside the workspace root. A traversal check rejects <code>..</code> escapes, and the resolver walks up to the nearest existing ancestor, calls <code>fs.realpath</code>, and rejects the request again if a symlink resolves outside the root.</p>
+      </article>
+      <article class="feature">
+        <h3>Guided first-run setup</h3>
+        <p>The first launch prompts for your <code>freellmapi-</code> key, validates it against the local endpoint, then stores it in the operating system keychain through VS Code <code>SecretStorage</code>. It is never written to a settings file.</p>
+      </article>
+      <article class="feature">
+        <h3>Context mentions</h3>
+        <p>Attach a file with <code>@file:&lt;path&gt;</code> or the current editor selection with <code>@selection</code>, inline in the prompt, so the model sees exactly the code you mean instead of guessing.</p>
+      </article>
+      <article class="feature">
+        <h3>Opengravity Dark theme</h3>
+        <p>A dark colour theme built for long sessions, applied by default on first run. The auxiliary bar carrying the chat panel is open by default too, docked on the right.</p>
+      </article>
+      <article class="feature">
+        <h3>Updates inside the IDE</h3>
+        <p>Startup checks a release manifest for a newer build, verifies the download with a streaming SHA-256, and shows release notes. Turn any of it off with <code>opengravity.updates.*</code>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="how">
+  <div class="wrap">
+    <header class="sec-hd">
+      <p class="eyebrow">How it works</p>
+      <h2>An overlay on a pinned VS Code, not a fork that drifts.</h2>
+      <p class="sec-sub">A long-lived VS Code fork spends its life re-merging upstream. Opengravity pins a tag instead and applies the minimum surface area on top of it.</p>
+    </header>
+
+    <div class="flow" role="img" aria-label="Flow diagram: the pinned VS Code tag and the patch files feed into the setup script, which falls back to the overlay script, links the two Opengravity extensions into the build, and produces the Windows x64 package.">
+      <div class="flow-in">
+        <div class="node">
+          <p class="node-k">versions.json</p>
+          <p class="node-v">VS Code <strong>1.96.4</strong> pinned</p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8594;</span>
+        <div class="node">
+          <p class="node-k">npm run setup:vscode</p>
+          <p class="node-v">clone tag &#8594; apply <strong>patches/*.patch</strong></p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8594;</span>
+        <div class="node">
+          <p class="node-k">fallback</p>
+          <p class="node-v"><strong>apply-overlay.mjs</strong> when a patch won&rsquo;t apply</p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8594;</span>
+        <div class="node">
+          <p class="node-k">junction links</p>
+          <p class="node-v"><strong>opengravity-ai</strong> · <strong>opengravity-theme</strong></p>
+        </div>
+        <span class="arrow" aria-hidden="true">&#8594;</span>
+        <div class="node">
+          <p class="node-k">gulp vscode-win32-x64-min</p>
+          <p class="node-v">packaged zip + <strong>latest.json</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>What the overlay touches upstream</h3>
+        <ul class="ticks">
+          <li><code>product.json</code> &#8212; renames the app, sets the data folder to <code>.opengravity</code>, registers the <code>opengravity://</code> protocol.</li>
+          <li><code>src/vs/workbench/browser/layout.ts</code> &#8212; shows the right-side auxiliary bar by default.</li>
+          <li><code>src/vs/workbench/services/themes/common/themeConfiguration.ts</code> &#8212; makes Opengravity Dark the default theme.</li>
+          <li>Chat settings &#8212; the Copilot command-centre entry and setup offer are switched off, so the right bar stays Opengravity&rsquo;s.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Why it is built that way</h3>
+        <p>Patch files carry the stable, version-pinned changes and are tried first with <code>git apply</code>. The overlay script is the fallback for behavioural defaults that are unlikely to move between VS Code releases. Upstream stays whole, the diff stays readable, and a VS Code version bump is a re-validation job instead of a merge marathon.</p>
+        <p>The two extensions are linked into <code>extensions/</code> in the checkout, so VS Code bundles them as built-ins with no extra packaging step.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="setup">
+  <div class="wrap">
+    <header class="sec-hd">
+      <p class="eyebrow">Getting started</p>
+      <h2>Three steps from download to first prompt.</h2>
+      <p class="sec-sub">The release zip is the short path. Building from source is there if you want to change something.</p>
+    </header>
+
+    <div class="steps">
+      <article class="step">
+        <h3>Get the editor</h3>
+        <p>Download the latest <code>Opengravity-IDE-win32-x64-&lt;tag&gt;.zip</code> from the GitHub Releases page and extract it. No installer, no Visual Studio Build Tools needed to run it.</p>
+        <p class="mini-link"><a href="https://github.com/Zcross091/Opengravity/releases/latest">Latest release &#8595;</a></p>
+      </article>
+      <article class="step">
+        <h3>Start FreeLLM</h3>
+        <p>Have a FreeLLM-compatible server answering on <code>http://127.0.0.1:31415/v1</code>, and your <code>freellmapi-</code> key to hand. Any OpenAI-compatible server works if you change the base URL.</p>
+      </article>
+      <article class="step">
+        <h3>Open, paste the key, build</h3>
+        <p>Opengravity opens on the Dark theme with the chat panel already docked right. Paste the key in the onboarding prompt, confirm the base URL, pick a model from the selector, and go.</p>
+      </article>
+    </div>
+
+    <h3 class="sub-h">Build from source instead</h3>
+    <div class="two-col">
+      <div class="code-block">
+        <p class="code-cap">Windows x64 · Node.js 20+, Python 3.11+, Git</p>
+<pre><code>git clone https://github.com/Zcross091/opengravity.git
+<span class="c">cd</span> opengravity
+npm install
+npm run setup:vscode      <span class="c"># clone pinned tag + apply overlay</span>
+npm run build:extensions
+npm run dev               <span class="c"># compile and launch</span>
+npm run package:win64     <span class="c"># local Windows package</span></code></pre>
+        <p class="mini-link">Visual Studio 2022 Build Tools with the Desktop development with C++ workload are needed only when compiling the full Electron binary locally.</p>
+      </div>
+      <div class="code-block">
+        <p class="code-cap">Checks before you send a pull request</p>
+<pre><code>npm run build:extensions
+npm run test:extensions   <span class="c"># Vitest suite</span>
+
+<span class="c"># the extension on its own</span>
+cmd /c npm run typecheck --prefix extensions/opengravity-ai
+cmd /c npm test --prefix extensions/opengravity-ai
+
+<span class="c"># cut a release: bump versions.json, then</span>
+npm run release</code></pre>
+        <p class="mini-link">Issues and pull requests are welcome. Keep upstream changes in <code>patches/</code> where you can.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Configuration</h3>
+    <div class="table-scroll">
+      <table>
+        <caption class="sr-only">Opengravity IDE settings and their defaults</caption>
+        <thead>
+          <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>FreeLLM base URL</td><td><code>http://127.0.0.1:31415/v1</code></td><td>OpenAI-compatible endpoint used for chat and model discovery.</td></tr>
+          <tr><td>API key</td><td>(none)</td><td>Stored encrypted in the OS keychain through <code>SecretStorage</code>.</td></tr>
+          <tr><td><code>opengravity.updates.autoCheck</code></td><td><code>true</code></td><td>Check for a newer build on startup.</td></tr>
+          <tr><td><code>opengravity.updates.manifestUrl</code></td><td><code>releases/latest/download/latest.json</code></td><td>Release manifest the updater reads.</td></tr>
+          <tr><td><code>opengravity.updates.includeNotes</code></td><td><code>true</code></td><td>Show release notes in update notifications.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="limits">
+  <div class="wrap">
+    <header class="sec-hd">
+      <p class="eyebrow">Known limitations</p>
+      <h2>What it is not, stated plainly.</h2>
+    </header>
+    <ul class="list">
+      <li><strong>Windows x64 only.</strong> Packaged builds target <code>windows-2022</code> on CI and <code>gulp vscode-win32-x64-min</code> locally. macOS and Linux builds are not published.</li>
+      <li><strong>Tied to a pinned VS Code.</strong> The overlay assumes the tag in <code>versions.json</code>. Bumping VS Code means re-validating each patch; behavioural drift between versions can still break an assumption.</li>
+      <li><strong>You need a reachable server.</strong> Without a FreeLLM-compatible endpoint, model discovery and responses both fail. The chat has nothing to talk to.</li>
+      <li><strong>It is v0.1.0.</strong> Single contributor, early surface, and the API it speaks to is an OpenAI-compatible one rather than a settled agent protocol.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap narrow">
+    <header class="sec-hd">
+      <p class="eyebrow">Questions</p>
+      <h2>Frequently asked.</h2>
+    </header>
+    <details>
+      <summary>Does Opengravity IDE cost anything?</summary>
+      <p>No. It is released under the MIT License, and so is the Visual Studio Code it builds on. Free to download, free to fork, free to ship commercially.</p>
+    </details>
+    <details>
+      <summary>Do I have to buy AI tokens to use the chat?</summary>
+      <p>No. The IDE is only a client. It sends requests to an OpenAI-compatible endpoint you configure, FreeLLM by default. Whatever you pay for inference, if anything, is a deal between you and that server, not a meter in the editor. That is the gap this project exists to close.</p>
+    </details>
+    <details>
+      <summary>Will it edit my files or run commands without asking?</summary>
+      <p>No. Reads, directory listings and searches run on their own. Anything that changes state &#8212; <code>write_file</code>, <code>edit_file</code>, <code>run_command</code> &#8212; raises an approval card first, and stops there until you confirm.</p>
+    </details>
+    <details>
+      <summary>Is it safe to let the agent touch my workspace?</summary>
+      <p>File tools are confined to the workspace root. Paths that walk out with <code>..</code> are rejected, and symlinks are resolved with <code>fs.realpath</code> against the real root before the operation runs, so a link pointing outside the workspace is refused too. Command execution is still full shell access, which is exactly why it sits behind an approval card.</p>
+    </details>
+    <details>
+      <summary>Is this a VS Code fork?</summary>
+      <p>Functionally yes, structurally no. The repository never carries a copy of the VS Code source. It pins a tag in <code>versions.json</code>, clones it at build time, and applies patches with an overlay script as the fallback.</p>
+    </details>
+    <details>
+      <summary>Can I use OpenAI, Ollama or any other OpenAI-compatible server?</summary>
+      <p>The client speaks <code>POST /v1/chat/completions</code> and <code>GET /v1/models</code>, so any server that answers those shapes works once you change the base URL. FreeLLM is what the defaults and the key format are written for.</p>
+    </details>
+    <details>
+      <summary>How do I update it?</summary>
+      <p>The IDE checks the release manifest on startup and tells you when a build is newer, with SHA-256 verification on the download. Or grab the zip from the releases page yourself. Set <code>opengravity.updates.autoCheck</code> to <code>false</code> to silence it.</p>
+    </details>
+    <details>
+      <summary>Why build this at all?</summary>
+      <p>Because agent-quality tooling in an editor should not require a prepaid token balance to open. If you have an inference endpoint and an idea, the editor should get out of the way. Read the dedication above.</p>
+    </details>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap closing">
+    <h2>Install it, point it at your own endpoint, and get back to building.</h2>
+    <p class="cta-row">
+      <a class="btn" href="https://github.com/Zcross091/Opengravity/releases/latest">Download Opengravity IDE</a>
+      <a class="btn ghost" href="https://github.com/Zcross091/Opengravity">Star the repository</a>
+    </p>
+    <p class="fine">Windows x64 · MIT licensed · source at <span class="path">github.com/Zcross091/Opengravity</span></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-brand">Opengravity IDE</p>
+      <p class="foot-note">Free, open-source VS Code with an agentic AI chat that runs on your own endpoint.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/Zcross091/Opengravity">Repository</a>
+      <a href="https://github.com/Zcross091/Opengravity/releases">Releases</a>
+      <a href="https://github.com/Zcross091/Opengravity/actions/workflows/build-ide.yml">Build status</a>
+      <a href="https://github.com/Zcross091/Opengravity/blob/main/README.md">Documentation</a>
+      <a href="https://github.com/Zcross091/Opengravity/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/Zcross091/Opengravity/issues">Report an issue</a>
+    </nav>
+  </div>
+  <div class="wrap foot-btm">
+    <p>Dedicated to every developer who wants to make something without buying expensive AI tokens.</p>
+    <p>&copy; 2026 Afaq Ahmed. Builds on Visual Studio Code, also MIT licensed.</p>
+  </div>
+</footer>
+
+<script src="site/main.js" defer></script>
+</body>
+</html>
