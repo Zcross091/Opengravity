@@ -8,6 +8,7 @@
     "test:extensions": "cmd /c npm test --prefix extensions/opengravity-ai",
     "setup:vscode": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-vscode.ps1",
     "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/launch-dev.ps1",
-    "package:win64": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-win-x64.ps1"
+    "package:win64": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-win-x64.ps1",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1"
   }
 }
