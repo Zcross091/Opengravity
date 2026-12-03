@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - "README.md"
       - "docs/**"
+      - "index.html"
+      - "site/**"
     tags:
       - "v*.*.*"
   workflow_dispatch:

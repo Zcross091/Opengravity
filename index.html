@@ -6,13 +6,12 @@
 <title>Opengravity IDE — Free agentic AI coding editor for VS Code</title>
 <meta name="description" content="Opengravity IDE is a free, open-source VS Code editor with an agentic AI chat that reads, edits and runs your workspace. Point it at your own OpenAI-compatible FreeLLM endpoint. No token bills.">
 <meta name="keywords" content="Opengravity IDE, free AI code editor, VS Code fork, agentic AI coding, local LLM IDE, OpenAI-compatible endpoint, FreeLLM, no token billing, open source IDE, AI chat panel, human-in-the-loop code edits">
-<meta name="author" content="Afaq Ahmed">
-<meta name="publisher" content="Zcross091">
+<meta name="author" content="Zcross091">
 <meta name="theme-color" content="#f6f7fb">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://zcross091.github.io/Opengravity/">
 <link rel="icon" href="site/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="site/icon-192.png">
+<link rel="apple-touch-icon" href="site/icon-180.png">
 <link rel="manifest" href="site/site.webmanifest">
 <link rel="sitemap" type="application/xml" href="site/sitemap.xml">
 
@@ -22,7 +21,7 @@
 <meta property="og:title" content="Opengravity IDE — agentic AI coding without token bills">
 <meta property="og:description" content="A lightweight, open-source VS Code with an agentic AI chat panel wired to your own OpenAI-compatible FreeLLM endpoint. It reads, edits and runs your workspace, and asks first.">
 <meta property="og:url" content="https://zcross091.github.io/Opengravity/">
-<meta property="og:image" content="https://zcross091.github.io/Opengravity/site/og-image.png">
+<meta property="og:image" content="https://zcross091.github.io/Opengravity/docs/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Opengravity IDE — a lightweight VS Code fork with an agentic AI chat">
@@ -30,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Opengravity IDE — agentic AI coding without token bills">
 <meta name="twitter:description" content="Free, open-source VS Code with an agentic AI chat that plugs into your own OpenAI-compatible endpoint. Windows x64 builds, MIT licensed.">
-<meta name="twitter:image" content="https://zcross091.github.io/Opengravity/site/og-image.png">
+<meta name="twitter:image" content="https://zcross091.github.io/Opengravity/docs/social-preview.png">
 <meta name="twitter:image:alt" content="Opengravity IDE banner">
 
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -52,7 +51,7 @@
     {
       "@type": "Person",
       "@id": "https://zcross091.github.io/Opengravity/#person",
-      "name": "Afaq Ahmed",
+      "name": "Zcross091",
       "url": "https://github.com/Zcross091",
       "sameAs": ["https://github.com/Zcross091"]
     },
@@ -61,7 +60,7 @@
       "@id": "https://zcross091.github.io/Opengravity/#app",
       "name": "Opengravity IDE",
       "url": "https://zcross091.github.io/Opengravity/",
-      "image": "https://zcross091.github.io/Opengravity/site/og-image.png",
+      "image": "https://zcross091.github.io/Opengravity/docs/social-preview.png",
       "description": "Opengravity IDE is a lightweight, open-source code editor built on Visual Studio Code. It adds an Antigravity-style interface, an agentic AI chat panel, and native integration with a FreeLLM OpenAI-compatible API. It is distributed as an overlay on top of a pinned upstream VS Code release.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Code editor",
@@ -151,6 +150,7 @@
       <span class="brand-name">Opengravity&nbsp;IDE</span>
     </a>
     <nav class="links" aria-label="Sections">
+      <a href="#demo">Demo</a>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#setup">Setup</a>
@@ -235,6 +235,22 @@
   </div>
 </section>
 
+<section class="section alt" id="demo">
+  <div class="wrap">
+    <header class="sec-hd">
+      <p class="eyebrow">Demo</p>
+      <h2>See Opengravity IDE in action</h2>
+      <p class="sec-sub">First-run FreeLLM API key setup, right-side agentic chat, and workspace-scoped file inspection and editing.</p>
+    </header>
+    <div class="demo-frame">
+      <video class="demo-video" autoplay loop muted playsinline controls preload="metadata" poster="docs/social-preview.png">
+        <source src="docs/demo.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. <a href="docs/demo.mp4">Download the demo video</a>.
+      </video>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="features">
   <div class="wrap">
     <header class="sec-hd">
@@ -262,7 +278,7 @@
       </article>
       <article class="feature">
         <h3>Guided first-run setup</h3>
-        <p>The first launch prompts for your <code>freellmapi-</code> key, validates it against the local endpoint, then stores it in the operating system keychain through VS Code <code>SecretStorage</code>. It is never written to a settings file.</p>
+        <p>The first launch walks you through connecting to the endpoint and asks for your <code>freellmapi-</code> key. It is then stored in the operating system keychain through VS Code <code>SecretStorage</code>, under its own secret entry, and never written into a settings file.</p>
       </article>
       <article class="feature">
         <h3>Context mentions</h3>
@@ -493,7 +509,7 @@ npm run release</code></pre>
   </div>
   <div class="wrap foot-btm">
     <p>Dedicated to every developer who wants to make something without buying expensive AI tokens.</p>
-    <p>&copy; 2026 Afaq Ahmed. Builds on Visual Studio Code, also MIT licensed.</p>
+    <p>&copy; 2026 Zcross091. Builds on Visual Studio Code, also MIT licensed.</p>
   </div>
 </footer>
 

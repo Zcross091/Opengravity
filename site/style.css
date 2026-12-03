@@ -307,6 +307,21 @@ h3 { font-size: 1.06rem; letter-spacing: -.01em; font-weight: 600; }
 
 /* ── stat strip ──────────────────────────────────────── */
 .strip { background: var(--surface-2); border-bottom: 1px solid var(--line-soft); }
+
+.demo-frame {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ide-bg);
+  box-shadow: var(--shadow-2, 0 18px 44px rgba(15, 23, 42, 0.14));
+}
+
+.demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--ide-bg);
+}
 .strip-in {
   max-width: var(--maxw); margin-inline: auto;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
