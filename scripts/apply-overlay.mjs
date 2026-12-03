@@ -28,13 +28,8 @@ if (fs.existsSync(productPath)) {
     urlProtocol: "opengravity",
   });
 
-  const builtIn = Array.isArray(product.builtInExtensions) ? product.builtInExtensions : [];
-  for (const name of ["opengravity-ai", "opengravity-theme"]) {
-    if (!builtIn.some((e) => e?.name === name)) {
-      builtIn.push({ name, version: "0.1.0", repo: "local" });
-    }
-  }
-  product.builtInExtensions = builtIn;
+  // Note: Local extensions copied into vscode/extensions/ are automatically bundled as built-in.
+  // Do NOT add them to product.json's builtInExtensions (which is only for remote GitHub/Marketplace downloads).
 
   fs.writeFileSync(productPath, JSON.stringify(product, null, "\t") + "\n", "utf8");
   console.log("Updated product.json for Opengravity IDE.");

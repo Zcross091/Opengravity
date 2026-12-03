@@ -119,12 +119,17 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install VS Code Dependencies & Build Win64 Package
+      - name: Install VS Code Dependencies
         shell: cmd
         run: |
           cd vscode
           call npm ci
           if errorlevel 1 exit /b 1
+
+      - name: Build Win64 Package
+        shell: cmd
+        run: |
+          cd vscode
           call npm run gulp vscode-win32-x64-min
           if errorlevel 1 exit /b 1
 
