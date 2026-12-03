@@ -30,15 +30,16 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     private readonly authService: FreeLLMAuthService,
     private readonly client: FreeLLMClient
   ) {
-    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const tools = workspaceRoot ? new WorkspaceTools(workspaceRoot) : null;
     const autoApproveReads = vscode.workspace
       .getConfiguration("opengravity")
       .get<boolean>("agent.autoApproveReads", true);
 
     this.orchestrator = new AgentOrchestrator(
       this.client,
-      tools,
+      () => {
+        const activeRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+        return activeRoot ? new WorkspaceTools(activeRoot) : null;
+      },
       {
         onMessageAdded: (message) => this.post({ type: "chatMessageAdded", message }),
         onStreamDelta: (messageId, delta) =>

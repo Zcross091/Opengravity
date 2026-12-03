@@ -8,7 +8,8 @@ import {
 } from "./WorkspaceTools";
 
 const SYSTEM_PROMPT = `You are Opengravity AI, an expert agentic coding assistant inside Opengravity IDE.
-You have access to workspace tools (read_file, write_file, edit_file, list_dir, search_files, run_command).
+You have access to workspace tools (read_file, write_file, edit_file, list_dir, create_dir, search_files, run_command).
+You are strictly scoped to the currently open workspace folder. Only read, create, or edit files and folders inside this project using relative paths.
 Use read-only tools to inspect the codebase before proposing edits. Keep explanations concise and accurate.`;
 
 const MAX_AGENT_TURNS = 10;
@@ -26,7 +27,7 @@ export class AgentOrchestrator {
 
   constructor(
     private readonly client: FreeLLMClient,
-    private readonly tools: WorkspaceTools | null,
+    private readonly getTools: () => WorkspaceTools | null,
     private readonly sink: OrchestratorSink,
     private readonly autoApproveReads = true
   ) {}
@@ -75,6 +76,7 @@ export class AgentOrchestrator {
           isStreaming: true,
         });
 
+        const tools = this.getTools();
         let result;
         try {
           result = await this.client.streamChatCompletion(
@@ -83,7 +85,7 @@ export class AgentOrchestrator {
               apiKey: params.apiKey,
               model: params.model,
               messages: this.history,
-              tools: this.tools ? AGENT_TOOL_DEFINITIONS : undefined,
+              tools: tools ? AGENT_TOOL_DEFINITIONS : undefined,
             },
             {
               onDelta: (delta) => this.sink.onStreamDelta(assistantMsgId, delta),
@@ -108,7 +110,7 @@ export class AgentOrchestrator {
           tool_calls: result.toolCalls.length > 0 ? result.toolCalls : undefined,
         });
 
-        if (result.toolCalls.length === 0 || !this.tools) {
+        if (result.toolCalls.length === 0 || !tools) {
           break;
         }
 
@@ -138,7 +140,7 @@ export class AgentOrchestrator {
             const needsApproval = isMutatingTool(call.function.name) || !this.autoApproveReads;
             if (needsApproval) {
               const requestId = crypto.randomUUID();
-              const preview = await this.tools.buildApprovalPreview(
+              const preview = await tools.buildApprovalPreview(
                 requestId,
                 call.function.name,
                 args
@@ -158,7 +160,7 @@ export class AgentOrchestrator {
               }
             }
 
-            output = await this.tools.execute(call.function.name, args);
+            output = await tools.execute(call.function.name, args);
           } catch (err) {
             output = `Tool error (${call.function.name}): ${
               err instanceof Error ? err.message : String(err)

@@ -16,13 +16,19 @@ describe("WorkspaceTools & resolveSafePath", () => {
     await fs.rm(tmpRoot, { recursive: true, force: true });
   });
 
-  it("blocks path traversal outside workspace root", () => {
+  it("blocks path traversal and absolute paths outside workspace root", async () => {
     expect(() => resolveSafePath(tmpRoot, "../outside.txt")).toThrow(/Access denied/);
     expect(() => resolveSafePath(tmpRoot, "../../Windows/System32")).toThrow(/Access denied/);
+    expect(() => resolveSafePath(tmpRoot, path.resolve(tmpRoot, "..", "outside.txt"))).toThrow(
+      /Access denied/
+    );
   });
 
-  it("reads, edits, writes, lists, and searches files inside workspace", async () => {
+  it("reads, edits, writes, creates dirs, lists, and searches files inside workspace", async () => {
     const tools = new WorkspaceTools(tmpRoot);
+
+    const dirRes = await tools.execute("create_dir", { path: "nested/folder" });
+    expect(dirRes).toContain("Created directory nested/folder");
 
     const readRes = await tools.execute("read_file", { path: "hello.txt", startLine: 2, endLine: 2 });
     expect(readRes).toBe("line2");

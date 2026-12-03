@@ -74,6 +74,20 @@ export const AGENT_TOOL_DEFINITIONS: OpenAIToolDefinition[] = [
   {
     type: "function",
     function: {
+      name: "create_dir",
+      description: "Create a directory (and parent directories) inside the current workspace.",
+      parameters: {
+        type: "object",
+        properties: {
+          path: { type: "string", description: "Relative directory path to create inside the workspace." },
+        },
+        required: ["path"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "search_files",
       description: "Search for a text pattern across workspace files.",
       parameters: {
@@ -114,6 +128,40 @@ export function resolveSafePath(workspaceRoot: string, requestedPath: string): s
     throw new Error(`Access denied: path "${requestedPath}" escapes the workspace root.`);
   }
   return candidate;
+}
+
+/**
+ * Resolves symlinks on the nearest existing ancestor to prevent symlink escapes outside workspaceRoot.
+ */
+export async function resolveSafeRealPath(
+  workspaceRoot: string,
+  requestedPath: string
+): Promise<string> {
+  const candidate = resolveSafePath(workspaceRoot, requestedPath);
+  const realRoot = await fs.realpath(path.resolve(workspaceRoot));
+
+  let probe = candidate;
+  const trailingSegments: string[] = [];
+  while (true) {
+    try {
+      const realProbe = await fs.realpath(probe);
+      const rel = path.relative(realRoot, realProbe);
+      if (rel.startsWith("..") || path.isAbsolute(rel)) {
+        throw new Error(`Access denied: path "${requestedPath}" resolves outside the workspace root.`);
+      }
+      return path.join(realProbe, ...trailingSegments.reverse());
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
+        throw err;
+      }
+      const parent = path.dirname(probe);
+      if (parent === probe) {
+        throw err;
+      }
+      trailingSegments.push(path.basename(probe));
+      probe = parent;
+    }
+  }
 }
 
 export function isMutatingTool(toolName: string): boolean {
@@ -194,6 +242,8 @@ export class WorkspaceTools {
         );
       case "list_dir":
         return this.listDir(String(args.path ?? "."));
+      case "create_dir":
+        return this.createDir(String(args.path ?? ""));
       case "search_files":
         return this.searchFiles(
           String(args.query ?? ""),
@@ -207,7 +257,7 @@ export class WorkspaceTools {
   }
 
   private async readFile(relPath: string, startLine?: number, endLine?: number): Promise<string> {
-    const absPath = resolveSafePath(this.workspaceRoot, relPath);
+    const absPath = await resolveSafeRealPath(this.workspaceRoot, relPath);
     const stat = await fs.stat(absPath);
     if (stat.size > MAX_READ_BYTES && startLine === undefined) {
       const buf = await fs.readFile(absPath, "utf8");
@@ -224,14 +274,14 @@ export class WorkspaceTools {
   }
 
   private async writeFile(relPath: string, content: string): Promise<string> {
-    const absPath = resolveSafePath(this.workspaceRoot, relPath);
+    const absPath = await resolveSafeRealPath(this.workspaceRoot, relPath);
     await fs.mkdir(path.dirname(absPath), { recursive: true });
     await fs.writeFile(absPath, content, "utf8");
     return `Wrote ${content.length} characters to ${relPath}.`;
   }
 
   private async editFile(relPath: string, target: string, replacement: string): Promise<string> {
-    const absPath = resolveSafePath(this.workspaceRoot, relPath);
+    const absPath = await resolveSafeRealPath(this.workspaceRoot, relPath);
     const existing = await fs.readFile(absPath, "utf8");
     if (!existing.includes(target)) {
       throw new Error(`Target snippet not found in ${relPath}.`);
@@ -242,12 +292,21 @@ export class WorkspaceTools {
   }
 
   private async listDir(relPath: string): Promise<string> {
-    const absPath = resolveSafePath(this.workspaceRoot, relPath);
+    const absPath = await resolveSafeRealPath(this.workspaceRoot, relPath);
     const entries = await fs.readdir(absPath, { withFileTypes: true });
     return entries
       .filter((e) => e.name !== ".git" && e.name !== "node_modules")
       .map((e) => `${e.isDirectory() ? "[dir]" : "[file]"} ${e.name}`)
       .join("\n");
+  }
+
+  private async createDir(relPath: string): Promise<string> {
+    if (!relPath.trim()) {
+      throw new Error("Directory path cannot be empty.");
+    }
+    const absPath = await resolveSafeRealPath(this.workspaceRoot, relPath);
+    await fs.mkdir(absPath, { recursive: true });
+    return `Created directory ${relPath}.`;
   }
 
   private async searchFiles(query: string, maxResults: number): Promise<string> {
