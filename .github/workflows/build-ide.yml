@@ -102,13 +102,6 @@ jobs:
           npm test --prefix extensions/opengravity-ai
           Pop-Location
 
-      - name: Apply Opengravity Branding & Antigravity Layout Overlay
-        shell: pwsh
-        run: |
-          node opengravity/scripts/apply-overlay.mjs vscode
-          Copy-Item -Recurse -Force opengravity/extensions/opengravity-ai vscode/extensions/opengravity-ai
-          Copy-Item -Recurse -Force opengravity/extensions/opengravity-theme vscode/extensions/opengravity-theme
-
       - name: Setup Node.js matching upstream VS Code (.nvmrc)
         uses: actions/setup-node@v4
         with:
@@ -125,6 +118,13 @@ jobs:
           cd vscode
           call npm ci
           if errorlevel 1 exit /b 1
+
+      - name: Apply Opengravity Branding & Antigravity Layout Overlay
+        shell: pwsh
+        run: |
+          node opengravity/scripts/apply-overlay.mjs vscode
+          Copy-Item -Recurse -Force opengravity/extensions/opengravity-ai vscode/extensions/opengravity-ai
+          Copy-Item -Recurse -Force opengravity/extensions/opengravity-theme vscode/extensions/opengravity-theme
 
       - name: Build Win64 Package
         shell: cmd
