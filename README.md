@@ -1,73 +1,121 @@
 # Opengravity IDE
 
-**Opengravity IDE** is a focused, lightweight VS Code fork with an **Antigravity-style interface** and native **FreeLLM API** integration.
+[![CI](https://github.com/Zcross091/opengravity/actions/workflows/ci.yml/badge.svg)](https://github.com/Zcross091/opengravity/actions/workflows/ci.yml)
+[![Build](https://github.com/Zcross091/opengravity/actions/workflows/build-ide.yml/badge.svg)](https://github.com/Zcross091/opengravity/actions/workflows/build-ide.yml)
 
-On first launch, Opengravity IDE opens in **Opengravity Dark** with the right-side **Agentic AI Chat** panel visible and a glassmorphic onboarding popup prompting you for your **FreeLLM unified API key** (`freellmapi-...`) and local base URL (`http://127.0.0.1:31415/v1`).
+Opengravity IDE is a lightweight, open-source code editor built on [Visual Studio Code](https://github.com/microsoft/vscode). It adds an Antigravity-style interface, an agentic AI chat panel, and native integration with the [FreeLLM API](http://127.0.0.1:31415/v1).
 
----
+The project is distributed as an overlay on top of a pinned upstream VS Code release, rather than as a long-lived fork of the VS Code source.
+
+## Features
+
+- **Agentic AI chat**: a side-panel assistant that can read, write, edit, search, and list files in your workspace, and run shell commands.
+- **Human-in-the-loop approvals**: mutating actions (file edits and command execution) are shown as approval cards and run only after you confirm.
+- **FreeLLM integration**: streams responses from any OpenAI-compatible `POST /v1/chat/completions` endpoint and populates the model selector from `GET /v1/models`.
+- **Guided first-run setup**: prompts for your API key, validates it against the local endpoint, and stores it in the operating system keychain through VS Code `SecretStorage`.
+- **Context mentions**: attach a file with `@file:<path>` or the current editor selection with `@selection` directly in a prompt.
+- **Workspace safety**: all file tools are confined to the workspace root, with path-traversal guards.
+- **Opengravity Dark theme**: a dark theme that is applied by default.
 
 ## Architecture
 
-Instead of maintaining a massive permanent fork of `microsoft/vscode`, Opengravity uses a **clean overlay + built-in extension** strategy pinned in [`versions.json`](./versions.json):
-
 ```text
-Opengravity IDE/
-├── versions.json                     # Pinned upstream microsoft/vscode tag & Opengravity version
+opengravity/
+├── versions.json                  # Pinned VS Code version and Opengravity version
 ├── extensions/
-│   ├── opengravity-ai/               # Built-in Agentic AI Chat + FreeLLM API client + Webview UI
-│   └── opengravity-theme/            # "Opengravity Dark" theme
-├── scripts/
-│   ├── apply-overlay.mjs             # Patches product.json, default right-side panel, & default theme
-│   ├── setup-vscode.ps1              # Clones pinned microsoft/vscode & links built-in extensions
-│   ├── build-extensions.ps1          # Builds opengravity-ai (extension host + React Webview UI)
-│   ├── launch-dev.ps1                # Compiles & launches Opengravity IDE in dev mode
-│   ├── package-win-x64.ps1           # Builds local Windows x64 Electron package
-│   └── release.ps1                   # Runs tests/builds, commits, and pushes to trigger CI release
+│   ├── opengravity-ai/            # Agentic AI chat: extension host, FreeLLM client, React webview
+│   │   ├── src/                   # Extension source (agent, api, auth, webview, tests)
+│   │   └── webview-ui/            # React + Vite chat interface
+│   └── opengravity-theme/         # "Opengravity Dark" color theme
+├── patches/                       # Patches applied to the upstream VS Code tree
+├── scripts/                       # Setup, build, launch, packaging, and release scripts
 └── .github/workflows/
-    ├── ci.yml                        # Fast extension build, typecheck, and Vitest suite on push/PR
-    └── build-ide.yml                 # Automated Windows x64 IDE build & GitHub Release on push to main
+    ├── ci.yml                     # Build, typecheck, and tests on every push and pull request
+    └── build-ide.yml              # Windows x64 build and GitHub Release on push to main
 ```
 
----
+The build works in three stages:
 
-## Key Features
+1. **Setup**: clone the pinned VS Code tag, then apply the Opengravity overlay (product metadata, default layout, and default theme).
+2. **Extensions**: build the `opengravity-ai` extension and its webview UI.
+3. **Package**: produce a Windows x64 build of the IDE.
 
-- **First-Run FreeLLM Onboarding**: Prompts for your `freellmapi-...` key inside the right-side Agentic AI Chat panel, validates live against `GET /v1/models`, and stores the key encrypted in your OS keychain via VS Code `SecretStorage`.
-- **OpenAI-Compatible Streaming**: Streams responses via `POST /v1/chat/completions` (SSE) and populates the model selector from `/v1/models`.
-- **Agentic Workspace Tools**: Supports `read_file`, `write_file`, `edit_file`, `list_dir`, `search_files`, and `run_command` with workspace-root path-traversal guards and human-in-the-loop approval cards for mutating actions.
-- **Context Mentions**: Attach `@file:<path>` or `@selection` directly in chat prompts.
+## Requirements
 
----
+**Runtime**
 
-## Local Development
+- A running FreeLLM-compatible server at `http://127.0.0.1:31415/v1` (the default), and an API key that starts with `freellmapi-`.
 
-### Prerequisites (Windows x64)
-- **Node.js 20+** and **Python 3.11+**
-- **Git**
-- **Visual Studio 2022 Build Tools** (Desktop development with C++ & Windows SDK) — required only if compiling the full `.vscode-upstream` Electron binary locally.
+**Development (Windows x64)**
 
-### Quick Commands
+- Node.js 20 or later
+- Python 3.11 or later
+- Git
+- Visual Studio 2022 Build Tools with the *Desktop development with C++* workload and the Windows SDK. These are required only when compiling the full VS Code Electron binary locally.
+
+## Getting Started
+
+Clone the repository and install the extension dependencies:
 
 ```powershell
-# Build extensions (extension host + React Webview UI)
-cmd /c npm run build:extensions
-
-# Typecheck and run unit tests
-cmd /c npm run typecheck --prefix extensions/opengravity-ai
-cmd /c npm test --prefix extensions/opengravity-ai
-
-# Clone & patch pinned microsoft/vscode into .vscode-upstream/
-cmd /c npm run setup:vscode
-
-# Launch Opengravity IDE in dev mode
-cmd /c npm run dev
-
-# Verify, commit, and push to trigger an automated GitHub Release
-cmd /c npm run release
+git clone https://github.com/Zcross091/opengravity.git
+cd opengravity
 ```
 
----
+Common commands (run from the repository root):
 
-## Automated Builds & Releases
+| Command | Purpose |
+| --- | --- |
+| `npm run build:extensions` | Build the extension host and the React webview |
+| `npm run test:extensions` | Run the extension unit tests (Vitest) |
+| `npm run setup:vscode` | Clone the pinned VS Code tag into `.vscode-upstream/` and apply the overlay |
+| `npm run dev` | Compile and launch Opengravity IDE in development mode |
+| `npm run package:win64` | Build a local Windows x64 package |
+| `npm run release` | Run checks, commit, and push to trigger an automated release |
 
-Every push to `main` (or `v*.*.*` tag) triggers [`.github/workflows/build-ide.yml`](./.github/workflows/build-ide.yml) on GitHub's `windows-latest` runner, which builds the extensions, clones `microsoft/vscode` at the tag in `versions.json`, applies the Opengravity overlay, packages `Opengravity-IDE-win32-x64-<release_tag>.zip`, and publishes a GitHub Release.
+On Windows, the npm scripts call PowerShell and `cmd` directly. If you run them from another shell, prefix them with `cmd /c`.
+
+To typecheck and test the extension on its own:
+
+```powershell
+cmd /c npm run typecheck --prefix extensions/opengravity-ai
+cmd /c npm test --prefix extensions/opengravity-ai
+```
+
+## First Run
+
+1. Launch Opengravity IDE. It opens with the Opengravity Dark theme and the Agentic AI Chat panel on the right.
+2. Enter your `freellmapi-...` key in the onboarding prompt, and confirm the local base URL (`http://127.0.0.1:31415/v1`).
+3. Choose a model from the selector and start chatting.
+
+## Releases and Continuous Integration
+
+- **CI** (`ci.yml`) runs the extension build, typecheck, and Vitest suite on every push and pull request.
+- **Release** (`build-ide.yml`) runs on pushes to `main` and on `v*.*.*` tags. It builds on `windows-2022`, clones the VS Code tag set in `versions.json`, applies the overlay, packages `Opengravity-IDE-win32-x64-<release_tag>.zip`, and publishes a GitHub Release.
+
+To cut a release, update the version in `versions.json`, then run `npm run release`.
+
+## Configuration
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| FreeLLM base URL | `http://127.0.0.1:31415/v1` | OpenAI-compatible endpoint used for chat and model discovery |
+| API key | (none) | Stored encrypted in the OS keychain via `SecretStorage` |
+
+## Known Limitations
+
+- Packaged builds target Windows x64 only.
+- The overlay depends on the pinned upstream VS Code version in `versions.json`. Upgrading VS Code requires re-validating the patches.
+- The chat requires a reachable FreeLLM-compatible server; without one, model discovery and responses will fail.
+
+## Contributing
+
+Issues and pull requests are welcome. Before submitting a change:
+
+1. Run `npm run typecheck` and `npm run test:extensions`.
+2. Keep changes to the extension inside `extensions/opengravity-ai/` where possible, and keep upstream changes minimal and in `patches/`.
+3. Describe what changed and how you tested it in the pull request.
+
+## License
+
+No license has been specified yet. Until one is added, all rights are reserved by the author.
