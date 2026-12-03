@@ -143,4 +143,4 @@ Issues and pull requests are welcome. Before submitting a change:
 
 ## License
 
-No license has been specified yet. Until one is added, all rights are reserved by the author.
+Released under the [MIT License](LICENSE). Opengravity IDE builds on [Visual Studio Code](https://github.com/microsoft/vscode), which is also MIT-licensed.
