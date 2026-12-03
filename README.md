@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Opengravity IDE banner" width="100%">
+</p>
+
 # Opengravity IDE
 
 [![CI](https://github.com/Zcross091/opengravity/actions/workflows/ci.yml/badge.svg)](https://github.com/Zcross091/opengravity/actions/workflows/ci.yml)
@@ -19,6 +23,12 @@ The project is distributed as an overlay on top of a pinned upstream VS Code rel
 
 ## Architecture
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="Opengravity IDE architecture diagram" width="90%">
+</p>
+
+The repository layout:
+
 ```text
 opengravity/
 ├── versions.json                  # Pinned VS Code version and Opengravity version
@@ -27,6 +37,7 @@ opengravity/
 │   │   ├── src/                   # Extension source (agent, api, auth, webview, tests)
 │   │   └── webview-ui/            # React + Vite chat interface
 │   └── opengravity-theme/         # "Opengravity Dark" color theme
+├── docs/                          # Images used in this README
 ├── patches/                       # Patches applied to the upstream VS Code tree
 ├── scripts/                       # Setup, build, launch, packaging, and release scripts
 └── .github/workflows/

@@ -3,6 +3,9 @@ name: Build Opengravity IDE
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
     tags:
       - "v*.*.*"
   workflow_dispatch:
