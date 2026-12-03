@@ -50,16 +50,64 @@ const layoutPath = path.join(upstreamDir, "src/vs/workbench/browser/layout.ts");
 if (fs.existsSync(layoutPath)) {
   let layoutSrc = fs.readFileSync(layoutPath, "utf8");
   if (!layoutSrc.includes("OPENGRAVITY_DEFAULT_AUX_BAR")) {
-    layoutSrc = layoutSrc.replace(
-      /auxiliaryBar:\s*\{\s*hidden:\s*true/,
-      "/* OPENGRAVITY_DEFAULT_AUX_BAR */ auxiliaryBar: {\n\t\t\t\thidden: false"
-    );
-    fs.writeFileSync(layoutPath, layoutSrc, "utf8");
-    console.log("Patched workbench layout to show right-side Secondary Side Bar by default.");
+    const auxKeyPattern =
+      /(AUXILIARYBAR_HIDDEN:\s*new RuntimeStateKey<boolean>\('auxiliaryBar\.hidden',\s*StorageScope\.WORKSPACE,\s*StorageTarget\.MACHINE,\s*)true(\s*\))/;
+    if (auxKeyPattern.test(layoutSrc)) {
+      layoutSrc = layoutSrc.replace(
+        auxKeyPattern,
+        "/* OPENGRAVITY_DEFAULT_AUX_BAR */ $1false$2"
+      );
+      fs.writeFileSync(layoutPath, layoutSrc, "utf8");
+      console.log("Patched layout.ts: AUXILIARYBAR_HIDDEN default set to false.");
+    } else {
+      console.warn("Warning: Could not match AUXILIARYBAR_HIDDEN in layout.ts.");
+    }
   }
 }
 
-// 3. Patch default color theme to Opengravity Dark
+// 3. Enable native `viewsContainers.auxiliarybar` support so Opengravity AI docks on the right natively
+const viewsExtPath = path.join(
+  upstreamDir,
+  "src/vs/workbench/api/browser/viewsExtensionPoint.ts"
+);
+if (fs.existsSync(viewsExtPath)) {
+  let viewsSrc = fs.readFileSync(viewsExtPath, "utf8");
+  if (!viewsSrc.includes("OPENGRAVITY_AUXILIARYBAR_SUPPORT")) {
+    viewsSrc = viewsSrc.replace(
+      /('panel':\s*\{\s*type:\s*'array',\s*items:\s*viewsContainerSchema\s*\})/,
+      `$1,\n\t\t\t/* OPENGRAVITY_AUXILIARYBAR_SUPPORT */ 'auxiliarybar': {\n\t\t\t\ttype: 'array',\n\t\t\t\titems: viewsContainerSchema\n\t\t\t}`
+    );
+    viewsSrc = viewsSrc.replace(
+      /(case 'panel':[\s\S]*?break;)/,
+      `$1\n\t\t\t\t\tcase 'auxiliarybar':\n\t\t\t\t\t\tthis.registerCustomViewContainers(value, description, 1, existingViewContainers, ViewContainerLocation.AuxiliaryBar);\n\t\t\t\t\t\tbreak;`
+    );
+    fs.writeFileSync(viewsExtPath, viewsSrc, "utf8");
+    console.log("Patched viewsExtensionPoint.ts to support viewsContainers.auxiliarybar.");
+  }
+}
+
+// 4. Cut off built-in Copilot command center icon & setup prompts
+const chatContribPath = path.join(
+  upstreamDir,
+  "src/vs/workbench/contrib/chat/browser/chat.contribution.ts"
+);
+if (fs.existsSync(chatContribPath)) {
+  let chatSrc = fs.readFileSync(chatContribPath, "utf8");
+  if (!chatSrc.includes("OPENGRAVITY_DISABLE_COPILOT_UI")) {
+    chatSrc = chatSrc.replace(
+      /('chat\.commandCenter\.enabled':\s*\{[\s\S]*?default:\s*)true/,
+      "/* OPENGRAVITY_DISABLE_COPILOT_UI */ $1false"
+    );
+    chatSrc = chatSrc.replace(
+      /('chat\.experimental\.offerSetup':\s*\{[\s\S]*?default:\s*)isNative/,
+      "$1false"
+    );
+    fs.writeFileSync(chatContribPath, chatSrc, "utf8");
+    console.log("Patched chat.contribution.ts to hide Copilot command center & setup prompts.");
+  }
+}
+
+// 5. Patch default color theme to Opengravity Dark
 const themeConfigPath = path.join(
   upstreamDir,
   "src/vs/workbench/services/themes/common/themeConfiguration.ts"
