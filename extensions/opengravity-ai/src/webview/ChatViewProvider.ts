@@ -19,6 +19,8 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 
   private view?: vscode.WebviewView;
   private cachedModels: FreeLLMModel[] = [];
+  private availableUpdate: { tag: string; version: string } | null = null;
+  private onInstallUpdate?: () => Promise<void>;
   private orchestrator: AgentOrchestrator;
   private readonly contextResolver = new ContextResolver();
   private readonly pendingApprovals = new Map<string, (approved: boolean) => void>();
@@ -65,6 +67,15 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 
   public openKeyModal(): void {
     this.post({ type: "openKeyModal" });
+  }
+
+  public setUpdateHandler(handler: () => Promise<void>): void {
+    this.onInstallUpdate = handler;
+  }
+
+  public notifyUpdateAvailable(tag: string, version: string): void {
+    this.availableUpdate = { tag, version };
+    this.post({ type: "updateAvailable", tag, version });
   }
 
   private post(message: ExtensionToWebviewMessage): void {
@@ -137,6 +148,10 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       case "sendPrompt":
         await this.handleSendPrompt(msg.text, msg.modelId);
         break;
+
+      case "installUpdate":
+        await this.onInstallUpdate?.();
+        break;
     }
   }
 
@@ -169,6 +184,14 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       selectedModel,
       openModalOnLoad: !apiKey && !skipped,
     });
+
+    if (this.availableUpdate) {
+      this.post({
+        type: "updateAvailable",
+        tag: this.availableUpdate.tag,
+        version: this.availableUpdate.version,
+      });
+    }
   }
 
   private async handleSaveConfig(apiKey: string, rawBaseUrl: string): Promise<void> {

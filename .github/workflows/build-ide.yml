@@ -144,13 +144,28 @@ jobs:
           if (-not $OutDir) { throw "Could not find built VSCode-win32-x64 directory." }
           $ZipName = "Opengravity-IDE-win32-x64-$env:RELEASE_TAG.zip"
           Compress-Archive -Path "$($OutDir.FullName)\*" -DestinationPath $ZipName -Force
+          $Hash = (Get-FileHash -Path $ZipName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$Hash  $ZipName" | Set-Content -Path "SHA256SUMS.txt" -Encoding ascii
+          $Manifest = @{
+            version = $env:OPENGRAVITY_VERSION
+            tag = $env:RELEASE_TAG
+            vscodeTag = $env:VSCODE_TAG
+            assetName = $ZipName
+            downloadUrl = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/$($env:RELEASE_TAG)/$ZipName"
+            sha256 = $Hash
+            publishedAt = (Get-Date).ToUniversalTime().ToString("o")
+          }
+          $Manifest | ConvertTo-Json -Depth 4 | Set-Content -Path "latest.json" -Encoding utf8
           echo "ARCHIVE_PATH=$ZipName" >> $env:GITHUB_ENV
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Opengravity-IDE-win32-x64-${{ needs.prepare.outputs.release_tag }}
-          path: ${{ env.ARCHIVE_PATH }}
+          path: |
+            ${{ env.ARCHIVE_PATH }}
+            latest.json
+            SHA256SUMS.txt
           retention-days: 30
 
       - name: Create GitHub Release
@@ -159,5 +174,8 @@ jobs:
         with:
           tag_name: ${{ needs.prepare.outputs.release_tag }}
           name: Opengravity IDE ${{ needs.prepare.outputs.release_tag }} (VS Code ${{ needs.prepare.outputs.vscode_tag }})
-          files: ${{ env.ARCHIVE_PATH }}
+          files: |
+            ${{ env.ARCHIVE_PATH }}
+            latest.json
+            SHA256SUMS.txt
           generate_release_notes: true

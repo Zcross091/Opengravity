@@ -82,6 +82,11 @@ export type ExtensionToWebviewMessage =
   | {
       type: "contextSuggestions";
       items: ContextItem[];
+    }
+  | {
+      type: "updateAvailable";
+      tag: string;
+      version: string;
     };
 
 export type WebviewToExtensionMessage =
@@ -95,4 +100,5 @@ export type WebviewToExtensionMessage =
   | { type: "stopGeneration" }
   | { type: "newChat" }
   | { type: "resolveToolApproval"; requestId: string; approved: boolean }
-  | { type: "searchContext"; query: string };
+  | { type: "searchContext"; query: string }
+  | { type: "installUpdate" };

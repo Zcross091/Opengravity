@@ -7,7 +7,15 @@ if (!upstreamDir) {
   process.exit(1);
 }
 
-// 1. Update product.json with Opengravity IDE branding & built-in extensions
+const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
+let versions = { opengravityVersion: "0.1.0", vscodeTag: "1.96.4" };
+const versionsPath = path.join(rootDir, "versions.json");
+if (fs.existsSync(versionsPath)) {
+  versions = JSON.parse(fs.readFileSync(versionsPath, "utf8"));
+}
+const releaseTag = process.env.RELEASE_TAG || `v${versions.opengravityVersion}`;
+
+// 1. Update product.json with Opengravity IDE branding & version metadata
 const productPath = path.join(upstreamDir, "product.json");
 if (fs.existsSync(productPath)) {
   const product = JSON.parse(fs.readFileSync(productPath, "utf8"));
@@ -16,6 +24,8 @@ if (fs.existsSync(productPath)) {
     nameLong: "Opengravity IDE",
     applicationName: "opengravity",
     dataFolderName: ".opengravity",
+    opengravityVersion: versions.opengravityVersion,
+    opengravityTag: releaseTag,
     win32MutexName: "opengravityide",
     licenseName: "MIT",
     win32DirName: "Opengravity IDE",

@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { FreeLLMAuthService } from "./auth/FreeLLMAuthService";
 import { FreeLLMClient } from "./api/FreeLLMClient";
 import { ChatViewProvider } from "./webview/ChatViewProvider";
+import { UpdateController } from "./updates/UpdateController";
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const authService = new FreeLLMAuthService(context.secrets, context.globalState, {
@@ -25,6 +26,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const client = new FreeLLMClient();
   const chatProvider = new ChatViewProvider(context.extensionUri, authService, client);
+  const updateController = new UpdateController(context, (manifest) => {
+    chatProvider.notifyUpdateAvailable(manifest.tag, manifest.version);
+  });
+  chatProvider.setUpdateHandler(() => updateController.applyLatestUpdate());
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(ChatViewProvider.viewType, chatProvider, {
@@ -46,8 +51,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       void vscode.window.showInformationMessage("FreeLLM API key cleared from secure storage.");
       await vscode.commands.executeCommand("opengravity-ai.chatView.focus");
       chatProvider.openKeyModal();
+    }),
+    vscode.commands.registerCommand("opengravity-ai.checkForUpdates", async () => {
+      await updateController.checkForUpdates(true);
     })
   );
+
+  const autoCheckUpdates = vscode.workspace
+    .getConfiguration("opengravity")
+    .get<boolean>("updates.autoCheck", true);
+  if (autoCheckUpdates) {
+    const timer = setTimeout(() => {
+      void updateController.checkForUpdates(false);
+    }, 5000);
+    context.subscriptions.push({ dispose: () => clearTimeout(timer) });
+  }
 
   // On first launch (when no FreeLLM API key is stored and onboarding was not skipped),
   // ensure the right-side Agentic AI Chat view is focused so the key popup is immediately visible.

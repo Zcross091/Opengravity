@@ -47,6 +47,10 @@
       {
         "command": "opengravity-ai.clearFreeLLMKey",
         "title": "Opengravity: Clear Stored FreeLLM API Key"
+      },
+      {
+        "command": "opengravity-ai.checkForUpdates",
+        "title": "Opengravity: Check for Updates"
       }
     ],
     "configuration": {
@@ -66,6 +70,16 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically execute read-only workspace tools (read_file, list_dir, search_files) without prompting."
+        },
+        "opengravity.updates.autoCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically check for Opengravity IDE updates on startup."
+        },
+        "opengravity.updates.manifestUrl": {
+          "type": "string",
+          "default": "https://github.com/Zcross091/Opengravity/releases/latest/download/latest.json",
+          "description": "Release manifest URL used to check for Opengravity IDE updates."
         }
       }
     }

@@ -24,6 +24,9 @@ export const App: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessageDTO[]>([]);
   const [pendingApprovals, setPendingApprovals] = useState<PendingToolApproval[]>([]);
   const [suggestions, setSuggestions] = useState<ContextItem[]>([]);
+  const [availableUpdate, setAvailableUpdate] = useState<{ tag: string; version: string } | null>(
+    null
+  );
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<ExtensionToWebviewMessage>) => {
@@ -98,6 +101,10 @@ export const App: React.FC = () => {
         case "contextSuggestions":
           setSuggestions(msg.items);
           break;
+
+        case "updateAvailable":
+          setAvailableUpdate({ tag: msg.tag, version: msg.version });
+          break;
       }
     };
 
@@ -160,6 +167,17 @@ export const App: React.FC = () => {
           >
             Key
           </button>
+
+          {availableUpdate && (
+            <button
+              type="button"
+              className="og-update-pill"
+              title={`Update to ${availableUpdate.tag}`}
+              onClick={() => postToExtension({ type: "installUpdate" })}
+            >
+              Update
+            </button>
+          )}
         </div>
       </header>
 
