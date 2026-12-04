@@ -102,6 +102,15 @@ if (fs.existsSync(chatContribPath)) {
       /('chat\.experimental\.offerSetup':\s*\{[\s\S]*?default:\s*)isNative/,
       "$1false"
     );
+    // Removing unused isNative import to prevent min-build mangler error: "'$p' is declared but its value is never read."
+    const isNativeUseCount = (chatSrc.match(/\bisNative\b/g) || []).length;
+    if (isNativeUseCount === 1) {
+      chatSrc = chatSrc.replace(
+        /(import\s*\{[^}]*?)\b,?\s*isNative\b\s*([^}]*\}\s*from\s*'[^']*';)/,
+        (m, before, after) => `${before}${after}`.replace(/,\s*,/, ",").replace(/\{\s*,/, "{").replace(/,\s*\}/, " }")
+      );
+      console.log("Removed unused isNative import from chat.contribution.ts.");
+    }
     fs.writeFileSync(chatContribPath, chatSrc, "utf8");
     console.log("Patched chat.contribution.ts to hide Copilot command center & setup prompts.");
   }
