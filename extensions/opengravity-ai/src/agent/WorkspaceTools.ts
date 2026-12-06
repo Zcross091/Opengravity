@@ -1,11 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { exec } from "node:child_process";
-import { promisify } from "node:util";
+import { spawn } from "node:child_process";
 import { OpenAIToolDefinition } from "../api/FreeLLMClient";
 import { PendingToolApproval } from "../shared/protocol";
-
-const execAsync = promisify(exec);
 
 const MAX_READ_BYTES = 120 * 1024;
 const MAX_COMMAND_OUTPUT = 24 * 1024;
@@ -104,11 +101,12 @@ export const AGENT_TOOL_DEFINITIONS: OpenAIToolDefinition[] = [
     type: "function",
     function: {
       name: "run_command",
-      description: "Run a shell command in the workspace root. Requires user approval.",
+      description:
+        "Run a command in the workspace root. Shell operators (&&, ||, |, >, <, ;, &) are NOT supported — arguments are passed directly to the executable. For shell features, write a script file and execute it. Requires user approval.",
       parameters: {
         type: "object",
         properties: {
-          command: { type: "string", description: "The command to execute." },
+          command: { type: "string", description: "The command to execute (no shell operators)." },
         },
         required: ["command"],
       },
@@ -359,12 +357,58 @@ export class WorkspaceTools {
     if (!command.trim()) {
       throw new Error("Command cannot be empty.");
     }
-    const { stdout, stderr } = await execAsync(command, {
-      cwd: this.workspaceRoot,
-      timeout: 30000,
-      maxBuffer: 1024 * 1024,
+    const argv = this.parseCommand(command);
+    const [cmd, ...args] = argv;
+
+    return new Promise<string>((resolve, reject) => {
+      const child = spawn(cmd, args, {
+        cwd: this.workspaceRoot,
+        timeout: 30000,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout?.on("data", (d: Buffer) => (stdout += d.toString()));
+      child.stderr?.on("data", (d: Buffer) => (stderr += d.toString()));
+      child.on("error", reject);
+      child.on("close", (code: number | null) => {
+        const combined = [stdout, stderr].filter(Boolean).join("\n").trim();
+        if ((code ?? 0) !== 0) {
+          resolve(`Exit code ${code ?? "signal"}: ${combined || "(no output)"}`);
+        } else {
+          resolve(combined.slice(0, MAX_COMMAND_OUTPUT) || "(command exited 0 with no output)");
+        }
+      });
     });
-    const combined = [stdout, stderr].filter(Boolean).join("\n").trim();
-    return combined.slice(0, MAX_COMMAND_OUTPUT) || "(command exited 0 with no output)";
+  }
+
+  /**
+   * Parse a command string into argv, respecting single and double quotes.
+   * Does NOT support shell operators (&&, ||, |, >, <, ;, &, subshells).
+   * Users needing shell features should write a script file and execute it.
+   */
+  private parseCommand(command: string): string[] {
+    const result: string[] = [];
+    let current = "";
+    let inSingle = false;
+    let inDouble = false;
+    for (let i = 0; i < command.length; i++) {
+      const ch = command[i];
+      if (ch === "'" && !inDouble) {
+        inSingle = !inSingle;
+      } else if (ch === '"' && !inSingle) {
+        inDouble = !inDouble;
+      } else if (ch === " " && !inSingle && !inDouble) {
+        if (current) {
+          result.push(current);
+          current = "";
+        }
+      } else {
+        current += ch;
+      }
+    }
+    if (current) result.push(current);
+    return result.length > 0 ? result : [command]; // fallback
   }
 }

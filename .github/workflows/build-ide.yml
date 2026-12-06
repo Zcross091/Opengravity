@@ -72,7 +72,7 @@ jobs:
 
   build-win-x64:
     needs: prepare
-    runs-on: windows-2022
+    runs-on: windows-2025
     env:
       VSCODE_TAG: ${{ needs.prepare.outputs.vscode_tag }}
       OPENGRAVITY_VERSION: ${{ needs.prepare.outputs.opengravity_version }}
@@ -114,7 +114,7 @@ jobs:
           node-version-file: vscode/.nvmrc
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
