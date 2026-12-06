@@ -48,6 +48,7 @@ export class ContextResolver {
 
     if (workspaceRoot) {
       const fileMatches = prompt.matchAll(/@file:([^\s]+)/g);
+      const failedMentions: string[] = [];
       for (const match of fileMatches) {
         const relPath = match[1];
         try {
@@ -58,8 +59,13 @@ export class ContextResolver {
             `### File: ${relPath}\n\`\`\`${ext}\n${content.slice(0, 32000)}\n\`\`\``
           );
         } catch {
-          // Ignore invalid or inaccessible mentions
+          failedMentions.push(relPath);
         }
+      }
+      if (failedMentions.length > 0) {
+        contextBlocks.unshift(
+          `⚠️ Could not read attached files: ${failedMentions.join(", ")}`
+        );
       }
     }
 

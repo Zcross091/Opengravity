@@ -213,21 +213,25 @@ export class FreeLLMClient {
       }
     };
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) {
-        break;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          break;
+        }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          processLine(line);
+        }
       }
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        processLine(line);
+    } finally {
+      // Flush any remaining partial line — on a clean end it holds the last
+      // event, and on abort/error it preserves partial content for the UI.
+      if (buffer.trim()) {
+        processLine(buffer);
       }
-    }
-
-    if (buffer.trim()) {
-      processLine(buffer);
     }
 
     const toolCalls = Array.from(toolCallMap.entries())

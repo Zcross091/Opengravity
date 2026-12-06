@@ -1,0 +1,33 @@
+diff --git a/src/vs/workbench/api/browser/viewsExtensionPoint.ts b/src/vs/workbench/api/browser/viewsExtensionPoint.ts
+--- a/src/vs/workbench/api/browser/viewsExtensionPoint.ts
++++ b/src/vs/workbench/api/browser/viewsExtensionPoint.ts
+@@ -1,3 +1,4 @@
++/*---------------------------------------------------------------------------------------------
++ *  Copyright (c) Microsoft Corporation. All rights reserved.
++ *  Licensed under the MIT License. See License.txt in the project root for license information.
++ *  Opengravity IDE: Added auxiliarybar support
++ *--------------------------------------------------------------------------------------------*/
+
+ import { IJSONSchema } from '../../../base/common/jsonSchema.js';
+@@ -50,6 +51,10 @@ export const viewsContainersContribution: IJSONSchema = {
+ 			'panel': {
+ 				type: 'array',
+ 				items: viewsContainerSchema
++			},
++			/* OPENGRAVITY_AUXILIARYBAR_SUPPORT */ 'auxiliarybar': {
++				type: 'array',
++				items: viewsContainerSchema
+ 			}
+ 		};
+
+@@ -120,6 +125,10 @@ export const viewsExtensionPoint: IExtensionPoint<ViewExtensionPointType> = {
+ 					case 'panel':
+ 						this.registerCustomViewContainers(value, description, 1, existingViewContainers, ViewContainerLocation.Panel);
+ 						break;
++					/* OPENGRAVITY_AUXILIARYBAR_SUPPORT */ case 'auxiliarybar':
++						this.registerCustomViewContainers(value, description, 1, existingViewContainers, ViewContainerLocation.AuxiliaryBar);
++						break;
++					}
+ 				}
+ 			}
+ 		}

@@ -66,6 +66,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     webviewView.webview.onDidReceiveMessage((msg: WebviewToExtensionMessage) => {
       void this.handleMessage(msg);
     });
+
+    webviewView.onDidDispose(() => {
+      this.view = undefined;
+      this.clearPendingApprovals();
+    });
   }
 
   public openKeyModal(): void {
@@ -90,6 +95,13 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     return new Promise<boolean>((resolve) => {
       this.pendingApprovals.set(approval.requestId, resolve);
     });
+  }
+
+  private clearPendingApprovals(): void {
+    for (const resolve of this.pendingApprovals.values()) {
+      resolve(false);
+    }
+    this.pendingApprovals.clear();
   }
 
   private async handleMessage(msg: WebviewToExtensionMessage): Promise<void> {
@@ -122,6 +134,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 
       case "newChat":
         this.orchestrator.reset();
+        this.clearPendingApprovals();
         break;
 
       case "stopGeneration":
@@ -267,6 +280,10 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
         "No FreeLLM model selected. Make sure FreeLLM API is running and refresh models."
       );
       return;
+    }
+
+    if (modelId && modelId !== this.authService.getDefaultModel()) {
+      await this.authService.setDefaultModel(modelId);
     }
 
     const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;

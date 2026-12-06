@@ -127,6 +127,12 @@ export class AgentOrchestrator {
             args = call.function.arguments ? JSON.parse(call.function.arguments) : {};
           } catch {
             const errResult = `Invalid JSON arguments for tool ${call.function.name}.`;
+            // Replace the assistant message in history to remove all tool_calls,
+            // preventing stray tool_call_ids that the model can't retry.
+            this.history[this.history.length - 1] = {
+              role: "assistant",
+              content: result.content || null,
+            };
             this.history.push({ role: "tool", tool_call_id: call.id, content: errResult });
             this.sink.onMessageAdded({
               id: crypto.randomUUID(),
@@ -140,30 +146,34 @@ export class AgentOrchestrator {
 
           let output: string;
           try {
-            const needsApproval = isMutatingTool(call.function.name) || !this.autoApproveReads;
-            if (needsApproval) {
-              const requestId = crypto.randomUUID();
-              const preview = await tools.buildApprovalPreview(
-                requestId,
-                call.function.name,
-                args
-              );
-              const approved = await this.sink.requestApproval(preview);
-              if (!approved) {
-                output = `User rejected ${call.function.name}.`;
-                this.history.push({ role: "tool", tool_call_id: call.id, content: output });
-                this.sink.onMessageAdded({
-                  id: crypto.randomUUID(),
-                  role: "tool",
-                  toolName: call.function.name,
-                  toolCallId: call.id,
-                  content: output,
-                });
-                continue;
+            if (controller.signal.aborted) {
+              output = "Tool execution aborted.";
+            } else {
+              const needsApproval = isMutatingTool(call.function.name) || !this.autoApproveReads;
+              if (needsApproval) {
+                const requestId = crypto.randomUUID();
+                const preview = await tools.buildApprovalPreview(
+                  requestId,
+                  call.function.name,
+                  args
+                );
+                const approved = await this.sink.requestApproval(preview);
+                if (!approved) {
+                  output = `User rejected ${call.function.name}.`;
+                  this.history.push({ role: "tool", tool_call_id: call.id, content: output });
+                  this.sink.onMessageAdded({
+                    id: crypto.randomUUID(),
+                    role: "tool",
+                    toolName: call.function.name,
+                    toolCallId: call.id,
+                    content: output,
+                  });
+                  continue;
+                }
               }
-            }
 
-            output = await tools.execute(call.function.name, args);
+              output = await tools.execute(call.function.name, args);
+            }
           } catch (err) {
             output = `Tool error (${call.function.name}): ${
               err instanceof Error ? err.message : String(err)

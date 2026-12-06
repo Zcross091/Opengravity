@@ -1,0 +1,48 @@
+diff --git a/src/vs/workbench/contrib/chat/browser/chat.contribution.ts b/src/vs/workbench/contrib/chat/browser/chat.contribution.ts
+--- a/src/vs/workbench/contrib/chat/browser/chat.contribution.ts
++++ b/src/vs/workbench/contrib/chat/browser/chat.contribution.ts
+@@ -1,6 +1,7 @@
+ /*---------------------------------------------------------------------------------------------
+  *  Copyright (c) Microsoft Corporation. All rights reserved.
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
++ *  Opengravity IDE: Disable Copilot command center & setup prompts
+  *--------------------------------------------------------------------------------------------*/
+
+ import { isNative } from 'vs/base/common/platform';
+@@ -130,7 +131,7 @@ export const chatContribution = {
+ 		},
+ 		'chat.commandCenter.enabled': {
+ 			type: 'boolean',
+-			default: true,
++			/* OPENGRAVITY_DISABLE_COPILOT_UI */ default: false,
+ 			description: nls.localize('chat.commandCenter.enabled', "Enable the chat command center."),
+ 			tags: ['preview'],
+ 		},
+@@ -140,7 +141,7 @@ export const chatContribution = {
+ 			type: 'boolean',
+ 			default: isNative,
+-			description: nls.localize('chat.experimental.offerSetup', "Show a setup prompt for chat when there are no chat participants."),
++			/* OPENGRAVITY_DISABLE_COPILOT_UI */ description: nls.localize('chat.experimental.offerSetup', "Show a setup prompt for chat when there are no chat participants."),
+ 		},
+ 	},
+ };
+@@ -150,7 +151,6 @@ export const chatContribution = {
+  */
+ export function registerChatContributions() {
+ 	ConfigurationRegistry.registerConfiguration(chatContribution);
+-	ContextKeyRegistry.registerContextKey('chat.commandCenter.enabled', true);
+ }
+diff --git a/src/vs/workbench/contrib/chat/browser/chat.contribution.ts b/src/vs/workbench/contrib/chat/browser/chat.contribution.ts
+--- a/src/vs/workbench/contrib/chat/browser/chat.contribution.ts
++++ b/src/vs/workbench/contrib/chat/browser/chat.contribution.ts
+@@ -1,7 +1,6 @@
+ /*---------------------------------------------------------------------------------------------
+  *  Copyright (c) Microsoft Corporation. All rights reserved.
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *  Opengravity IDE: Disable Copilot command center & setup prompts
+  *--------------------------------------------------------------------------------------------*/
+
+-import { isNative } from 'vs/base/common/platform';
+ import { ExtensionConfig } from 'vs/workbench/services/configuration/common/configurationRegistry';
+ import * as nls from 'vs/nls';
+ import { ConfigurationScope, Extensions as ConfigurationExtensions } from 'vs/workbench/services/configuration/common/configurationRegistry';

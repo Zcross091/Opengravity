@@ -38,7 +38,7 @@ jobs:
       release_tag: ${{ steps.meta.outputs.release_tag }}
       should_release: ${{ steps.meta.outputs.should_release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: meta
         run: |
           DEFAULT_VSCODE_TAG=$(node -p "require('./versions.json').vscodeTag")
@@ -72,7 +72,7 @@ jobs:
 
   build-win-x64:
     needs: prepare
-    runs-on: windows-2022
+    runs-on: windows-2025
     env:
       VSCODE_TAG: ${{ needs.prepare.outputs.vscode_tag }}
       OPENGRAVITY_VERSION: ${{ needs.prepare.outputs.opengravity_version }}
@@ -81,12 +81,12 @@ jobs:
       NODE_OPTIONS: "--max-old-space-size=5120"
     steps:
       - name: Checkout Opengravity IDE
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: opengravity
 
       - name: Checkout upstream microsoft/vscode (${{ needs.prepare.outputs.vscode_tag }})
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: microsoft/vscode
           ref: ${{ needs.prepare.outputs.vscode_tag }}
@@ -95,7 +95,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js for Opengravity Extensions
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -109,12 +109,12 @@ jobs:
           Pop-Location
 
       - name: Setup Node.js matching upstream VS Code (.nvmrc)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: vscode/.nvmrc
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -165,7 +165,7 @@ jobs:
 
       - name: Create GitHub Release
         if: needs.prepare.outputs.should_release == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.prepare.outputs.release_tag }}
           name: Opengravity IDE ${{ needs.prepare.outputs.release_tag }} (VS Code ${{ needs.prepare.outputs.vscode_tag }})
